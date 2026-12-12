@@ -8,6 +8,11 @@ import { FxLayer } from './ui/Effects';
 
 export default function App() {
   const [game, setGame] = useState<GameState | null>(() => loadAutosave());
+  const [sandbox, setSandbox] = useState<GameState | null>(null);
+
+  function exitTesting() {
+    if (confirm('Discard the test life and return to your original save?')) setSandbox(null);
+  }
 
   // Save after every move, so closing the app never loses progress.
   useEffect(() => {
@@ -40,7 +45,10 @@ export default function App() {
         </section>
       )}
       {game ? (
-        <PlayScreen state={game} onChange={setGame} onNew={() => { clearAutosave(); setGame(null); }} />
+        <PlayScreen key={sandbox ? 'test' : 'normal'} state={sandbox ?? game}
+          testing={!!sandbox} toggleTesting={sandbox ? exitTesting : () => setSandbox(structuredClone(game))}
+          onChange={sandbox ? setSandbox : setGame}
+          onNew={sandbox ? exitTesting : () => { clearAutosave(); setGame(null); }} />
       ) : (
         <><CreateScreen onStart={setGame} /><ThemeSettings /></>
       )}

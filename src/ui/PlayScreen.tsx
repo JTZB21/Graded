@@ -1,6 +1,7 @@
 import { SchoolStatus, WorkStatus } from './ActivityStatus';
 import { ThemeSettings } from './ThemeSettings';
 import { lifeOf, netWorth } from '../engine/life';
+import { Cheats } from './Cheats';
 import { LifePanel } from './LifePanel';
 import { continueAsHeir, heirsOf } from '../engine/legacy';
 import { Icon, type IconName } from './Icon';
@@ -67,8 +68,12 @@ const compactMoney = (n: number) => {
 const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
-export function PlayScreen({ state, onChange, onNew }: { state: GameState; onChange: (s: GameState) => void; onNew: () => void }) {
-  const [tab, setTab] = useState<Tab>('home');
+export function PlayScreen({ state, onChange, onNew, testing, toggleTesting }: {
+  state: GameState; onChange: (s: GameState) => void; onNew: () => void;
+  testing: boolean; toggleTesting: () => void;
+}) {
+  const [tab, setTab] = useState<Tab>(testing ? 'more' : 'home');
+  const [checkpoint, setCheckpoint] = useState<GameState | null>(null);
   const [playing, setPlaying] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
@@ -159,6 +164,7 @@ export function PlayScreen({ state, onChange, onNew }: { state: GameState; onCha
   return (
     <div className="play">
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{!c.alive ? `${c.name} has died.` : result ? [...result.lines, ...result.changes].join('. ') : notice ?? ''}</div>
+      {testing && tab !== 'more' && <button className="pill active test-banner" onClick={() => go('more')}>Testing · Autosave off · Open cheats</button>}
       {tab !== 'home' && <TopBar state={state} energy={energy} />}
       {tab !== 'home' && decision}
 
@@ -166,7 +172,7 @@ export function PlayScreen({ state, onChange, onNew }: { state: GameState; onCha
       {tab === 'home' && (
         <>
           <div className="home-heading"><p className="eyebrow">{c.alive ? 'Your story, one year at a time' : 'Port Harlan'}</p><h1>{c.alive ? 'Life in Port Harlan' : 'Life summary'}</h1></div>
-          {!c.alive && <LifeSummary state={state} onContinue={(id) => {
+          {!c.alive && <LifeSummary testing={testing} state={state} onContinue={(id) => {
             onChange(continueAsHeir(state, id));
             setResult(null);
             setNotice(null);
@@ -228,7 +234,11 @@ export function PlayScreen({ state, onChange, onNew }: { state: GameState; onCha
       )}
       {tab === 'log' && <LogTab log={state.log} />}
       {tab === 'self' && <><SelfTab state={state} /><LifePanel state={state} onChange={onChange} /></>}
-      {tab === 'more' && <MoreTab state={state} onLoad={(g) => { onChange(g); setResult(null); setNotice(null); go('home'); }} onNew={onNew} />}
+      {tab === 'more' && (testing
+        ? <Cheats state={state} checkpoint={checkpoint} mark={() => setCheckpoint(structuredClone(state))}
+            change={g => { onChange(g); setResult(null); setNotice(null); }} exit={toggleTesting}
+            fight={() => { go('act'); doAction('fight'); }} />
+        : <MoreTab state={state} onLoad={(g) => { onChange(g); setResult(null); setNotice(null); go('home'); }} onNew={onNew} onTest={toggleTesting} />)}
       </div>
       {playing && MINIGAMES[playing] && (
         <MiniGame state={state} kind={MINIGAMES[playing]} onDone={(score) => doAction(playing, score)} onCancel={() => setPlaying(null)} />
@@ -246,7 +256,7 @@ export function PlayScreen({ state, onChange, onNew }: { state: GameState; onCha
   );
 }
 
-function LifeSummary({ state, onContinue, onNew }: { state: GameState; onContinue: (id: string) => void; onNew: () => void }) {
+function LifeSummary({ state, onContinue, onNew, testing }: { testing: boolean; state: GameState; onContinue: (id: string) => void; onNew: () => void }) {
   const c = state.character;
   const power = c.powers[0];
   const death = state.log.filter(e => e.kind === 'death' && e.date.year === state.date.year && e.date.month === state.date.month).at(-1);
@@ -262,7 +272,7 @@ function LifeSummary({ state, onContinue, onNew }: { state: GameState; onContinu
       )}
       <div className="option-list">
         {heirsOf(state).map(p => <button className="pill" key={p.id} onClick={() => onContinue(p.id)}>Continue as {p.name}</button>)}
-        <button className="age-up" onClick={onNew}>Start a new life</button>
+        <button className="age-up" onClick={onNew}>{testing ? 'Exit testing' : 'Start a new life'}</button>
       </div>
     </section>
   );
@@ -504,7 +514,7 @@ function SelfTab({ state }: { state: GameState }) {
   );
 }
 
-function MoreTab({ state, onLoad, onNew }: { state: GameState; onLoad: (g: GameState) => void; onNew: () => void }) {
+function MoreTab({ state, onLoad, onNew, onTest }: { state: GameState; onLoad: (g: GameState) => void; onNew: () => void; onTest: () => void }) {
   const [, refresh] = useState(0);
   const [code, setCode] = useState('');
   const [msg, setMsg] = useState<string | null>(null);
@@ -547,6 +557,11 @@ function MoreTab({ state, onLoad, onNew }: { state: GameState; onLoad: (g: GameS
         <p className="muted">Saves and this life. The game also saves itself after every move.</p>
         <p className="build-tag">{__BUILD__}</p>
       </div>
+      <section className="card">
+        <h3>Cheat menu</h3>
+        <p className="hint">Try powers, fights and stat changes on a temporary copy. Your saves stay untouched.</p>
+        <button className="pill active" onClick={onTest}>Start testing</button>
+      </section>
       <ThemeSettings />
       <EffectsSettings />
       <section className="card">
