@@ -48,6 +48,7 @@ export interface Offense {
 }
 
 export interface Character {
+  appearance?: import('./appearance').Appearance;
   life?: Life;
   name: string;
   gender: Gender;
@@ -139,6 +140,8 @@ export interface Membership {
 export type Relation = 'mother' | 'father' | 'guardian' | 'sibling' | 'friend' | 'rival' | 'partner' | 'spouse' | 'child' | 'protege';
 
 export interface Person {
+  appearance?: import('./appearance').Appearance;
+  ageAtDeath?: number;
   id: string;
   name: string;
   relation: Relation;

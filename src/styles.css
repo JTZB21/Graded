@@ -26,8 +26,6 @@
 
   --chrome: #f3f0e7;
   --track: #e4e8dc;
-  --avatar: #e0ecdf;
-  --avatar-edge: #c6d9c9;
   --power-bg: #eee8f8;
   --power-ink: #6951a5;
   --power-edge: #d4c8ea;
@@ -103,9 +101,6 @@ input, select { font: inherit; font-weight: 400; color: var(--ink); background: 
 
 /* Profile card */
 .profile-head { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; }
-.avatar { width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center; background: var(--avatar); border: 4px solid var(--avatar-edge); color: var(--accent); font-family: var(--serif); font-weight: 700; font-size: 1.5rem; flex: none; }
-.avatar.graded { background: var(--power-bg); border-color: var(--power-edge); color: var(--power-ink); }
-.avatar.small { width: 40px; height: 40px; border-width: 3px; font-size: 1rem; }
 .who { min-width: 0; }
 .who h2 { margin: 0 0 2px; font-size: 1.45rem; line-height: 1.15; overflow-wrap: anywhere; }
 .who p { margin: 0; font-size: 0.9rem; }
@@ -319,7 +314,6 @@ main.with-nav:has(.age-dock) { padding-bottom: calc(170px + env(safe-area-inset-
   --ink: #e7eee4; --muted: #b0bdb0; --line: #35483c; --edge: #465e4c;
   --accent: #a0dbaf; --accent-soft: #2e4738; --accent-btn: #78c69a;
   --warn: #f4c17b; --track: #3b4c3e;
-  --avatar: #2a4937; --avatar-edge: #476e50;
   --power-bg: #3b3253; --power-ink: #d4c1ff; --power-edge: #665584;
   --change-bg: #473c25; --change-ink: #f3d58e; --bond: #efa5b9;
   --button-top: #a1deb2; --button-ink: #142e21; --button-edge: #477f5a;
@@ -397,7 +391,6 @@ a:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outl
 @media (max-width: 380px) {
   .home-shortcuts { flex-wrap: wrap; gap: 4px; }
   .profile { padding: 14px; }
-  .avatar { width: 52px; height: 52px; font-size: 1.15rem; }
   .profile .who h2 { font-size: 1.15rem; }
   .theme-options { gap: 6px; }
 }
@@ -524,7 +517,7 @@ a:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outl
 .energy i { transition: background-color .3s ease, transform .3s ease; }
 .energy i.on { animation: fx-pip .4s ease both; }
 @keyframes fx-pip { from { transform: scale(.4); } to { transform: none; } }
-.avatar.graded { animation: fx-aura 3.6s ease-in-out infinite; }
+.portrait.graded { animation: fx-aura 3.6s ease-in-out infinite; }
 @keyframes fx-aura { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--c-nerve) 30%, transparent), 0 0 22px color-mix(in srgb, var(--c-nerve) 45%, transparent); } }
 
 /* Buttons: a light sweep across Age up, a press dip on tiles. */
@@ -548,7 +541,7 @@ a:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outl
 :root[data-effects="calm"] .fx-banner, :root[data-effects="calm"] .fx-banner-arrest { animation-name: fx-dim; }
 :root[data-effects="calm"] .fx-banner-awaken strong span { animation: none; }
 :root[data-effects="calm"] .fx-float { animation-name: fx-fade-out; }
-:root[data-effects="calm"] .avatar.graded, :root[data-effects="calm"] .age-up::after, :root[data-effects="calm"] .decision::after { animation: none; }
+:root[data-effects="calm"] .portrait.graded, :root[data-effects="calm"] .age-up::after, :root[data-effects="calm"] .decision::after { animation: none; }
 :root[data-effects="calm"] .stat-value.bump-up, :root[data-effects="calm"] .stat-value.bump-down { animation: none; }
 @keyframes fx-fade { from { opacity: 0; } }
 @keyframes fx-fade-out { 0% { opacity: 0; } 15%, 70% { opacity: 1; } 100% { opacity: 0; } }

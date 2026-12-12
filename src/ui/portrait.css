@@ -1,0 +1,31 @@
+canvas.portrait {
+  flex: none; display: block; image-rendering: pixelated; aspect-ratio: 1;
+  border-radius: 16%; outline: 1px solid var(--edge); outline-offset: -1px;
+}
+canvas.portrait-small { width: 48px; height: 48px; }
+canvas.portrait-profile { width: clamp(68px, 21vw, 96px); height: auto; }
+canvas.portrait-large { width: clamp(104px, 33vw, 152px); height: auto; }
+.face-editor { margin: 14px 0; }
+.face-preview { display: flex; gap: 16px; align-items: center; justify-content: center; }
+.face-preview > div { display: grid; gap: 12px; min-width: 0; }
+.feature-list, .face-colors { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 16px; }
+.feature-list .pill.small { font-size: .8rem; padding: 9px 11px; }
+.face-step { display: flex; align-items: center; text-align: center; justify-content: space-between; margin: 14px auto; max-width: 350px; }
+.face-step small { display: block; font-size: .75rem; color: var(--muted); }
+.face-step button { font-size: 1.45rem; padding: 4px 16px; }
+.face-colors button { border-radius: 50%; width: 34px; height: 34px; border: 2px solid var(--card); }
+.face-colors button[aria-pressed=true] { outline: 2px solid var(--accent); }
+.family-tree summary { cursor: pointer; font-weight: 700; }
+.generation { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; position: relative; }
+.generation + .generation { margin-top: 26px; }
+.generation + .generation::before { content: ''; position: absolute; height: 18px; width: 2px; top: -22px; background: var(--edge); }
+.generation > * { display: flex; flex-direction: column; align-items: center; width: 78px; gap: 4px; background: var(--tile); border: 1px solid var(--edge); border-radius: 12px; padding: 8px 2px; font-size: .8rem; overflow-wrap: anywhere; }
+.generation > span { border-color: var(--accent); }
+.generation button:disabled { filter: grayscale(1); opacity: .75; }
+.heir, .bout-faces { display: flex; align-items: center; gap: 8px; }
+.bout-faces { justify-content: space-between; font-size: .82rem; }
+.bout-faces span { color: var(--muted); font-weight: bold; }
+@media (max-height: 710px) {
+  .sheet-panel.bout { gap: 6px; }
+  .bout-faces canvas.portrait { width: 34px; height: 34px; }
+}

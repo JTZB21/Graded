@@ -1,6 +1,7 @@
 // Family and friends. Everyone you know has a bond (0-100) that you build by spending time with them
 // and that fades if you don't. The engine decides every number here; the writer describes it.
 
+import { dressPerson } from './appearance';
 import { dollars } from './economy';
 import { Rng } from './random';
 import { clamp } from './rules';
@@ -115,6 +116,7 @@ export function addPerson(s: GameState, rng: Rng, relation: Person['relation'], 
     alive: true,
     moments: 0,
   };
+  dressPerson(c, p);
   (c.people ??= []).push(p);
   return p;
 }
@@ -465,6 +467,7 @@ export function tryMakeFriend(s: GameState, rng: Rng): Person | null {
     alive: true,
     moments: 0,
   };
+  dressPerson(c, friend);
   (c.people ??= []).push(friend);
   return friend;
 }
@@ -501,6 +504,7 @@ export function peopleBirthday(s: GameState, rng: Rng) {
     if (!p.estranged && p.relation !== 'rival') bond(p, -fade);
     if (rng.chance(mortality(year - p.born))) {
       p.alive = false;
+      p.ageAtDeath = year - p.born;
       say(s, rng, 'death', isFamily(p) || isLover(p) ? 'people.died.family' : 'people.died.friend', vars(p, { age: year - p.born }));
       continue;
     }

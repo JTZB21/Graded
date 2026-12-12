@@ -3,6 +3,8 @@ import { Rng } from '../engine/random';
 import type { GameState } from '../engine/types';
 import { eligible, fill } from '../engine/writer/writer';
 import { Ring, type Exchange } from './Ring';
+import { look } from '../engine/appearance';
+import { Portrait, playerSubject } from './Portrait';
 import './fight.css';
 
 const openings = ['open', 'middle', 'last'];
@@ -62,6 +64,11 @@ export function Fight({ state, onDone, onCancel }: {
     <div className="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Fight for money">
       <section className="sheet-panel bout">
         <header><h2>Fight for money</h2><strong>Round {index + 1} / {openings.length}</strong></header>
+        <div className="bout-faces">
+          <Portrait size="small" subject={{...playerSubject(state), mood: last?.exchange === 'early' ? 'hurt' : 'angry'}} />
+          <strong>You</strong><span>VS</span><strong>Opponent</strong>
+          <Portrait size="small" subject={{a: look('ring:' + state.rngState), age: 26 + Math.abs(state.rngState % 16), mood: last?.exchange === 'clean' ? 'hurt' : 'angry'}} />
+        </div>
         <Ring exchange={last?.exchange} powered={powered} opening={phase === 'go'} />
         <div className="bout-history">
           {openings.map((key, i) => (

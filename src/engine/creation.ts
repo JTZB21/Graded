@@ -6,6 +6,7 @@ import { firstSchool, startGpa } from './school';
 import { dollars, eligibleJobs, hire, jobLicense } from './economy';
 import { kindle } from './powers';
 import { Rng, newSeed } from './random';
+import { ensureLooks, type Appearance } from './appearance';
 import { type Category, type Rank } from './rules';
 import { changeAttr, changeRep, GRADE_STEP_MONTHS, healthCap, nextGrade } from './state';
 import type { Background, Character, District, GameState, Gender, Leaning } from './types';
@@ -29,6 +30,7 @@ export type Powered = 'roll' | 'baseline' | { category?: Category; rank?: Rank; 
 
 export interface CreationOptions {
   name?: string;
+  appearance?: Appearance;
   gender?: Gender;
   startAge?: StartAge;
   /** Exact age, overriding startAge. */
@@ -126,6 +128,8 @@ export function createGame(opts: CreationOptions = {}): GameState {
   for (const p of c.people) if (p.relation !== 'sibling' && startYear - p.born > 80 && rng.chance(0.7)) p.alive = false;
 
   const s: GameState = { version: 1, rngState: rng.state, date: { year: startYear, month: 1 }, city: 'Port Harlan', character: c, log: [] };
+  c.appearance = opts.appearance;
+  ensureLooks(c, startYear);
   startingLife(s, rng, age);
   say(s, rng, 'life', 'start.intro', { background });
 

@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { look } from '../engine/appearance';
+import { newSeed } from '../engine/random';
+import { PortraitEditor, playerSubject } from './Portrait';
 import { BACKGROUNDS, createGame, START_AGES, type Powered, type StartAge } from '../engine/creation';
 import { CATEGORIES, RANKS, type Category, type Rank } from '../engine/rules';
 import type { Background, GameState, Gender, Leaning } from '../engine/types';
@@ -17,7 +20,10 @@ export function CreateScreen({ onStart }: { onStart: (s: GameState) => void }) {
   const [description, setDescription] = useState('');
   const [leaning, setLeaning] = useState<Leaning>('undecided');
 
-  function start() {
+  const [seed] = useState(newSeed);
+  const [appearance,setAppearance] = useState(() => look(String(seed)));
+
+  function build() {
     let p: Powered = powered === 'choose' ? {} : powered;
     if (powered === 'choose') {
       p = {
@@ -26,21 +32,21 @@ export function CreateScreen({ onStart }: { onStart: (s: GameState) => void }) {
         ...(description.trim() && { description: description.trim() }),
       };
     }
-    onStart(
-      createGame({
-        name,
+    return createGame({
+        seed, appearance, name,
         gender: gender === ROLL ? undefined : gender,
         startAge: startAge === ROLL ? undefined : startAge,
         startYear,
         background: background === ROLL ? undefined : background,
         powered: p,
         leaning,
-      }),
-    );
+      });
   }
 
   const strategic = powered === 'choose' && (rank === 'S' || rank === 'SS' || rank === 'Ω' || rank === 'X');
 
+  const game = build();
+  const preview = playerSubject(game);
   return (
     <section className="card create">
       <img className="cover" src="/cover.png" alt="" />
@@ -118,8 +124,10 @@ export function CreateScreen({ onStart }: { onStart: (s: GameState) => void }) {
         </label>
       </div>
       {strategic && <p className="warn">The world will treat you as a strategic asset from day one: owned, watched, and tracked by treaty.</p>}
+      <h3>Appearance</h3>
+      <PortraitEditor subject={preview} change={setAppearance} />
       <div className="create-actions">
-        <button className="age-up" onClick={start}>Begin</button>
+        <button className="age-up" onClick={() => onStart(game)}>Begin</button>
         <button className="pill" onClick={() => onStart(createGame())}>Roll everything</button>
       </div>
       <p className="build-tag">{__BUILD__}</p>

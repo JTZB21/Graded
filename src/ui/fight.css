@@ -3,7 +3,7 @@
 .bout header, .bout footer { display: flex; align-items: center; justify-content: space-between; }
 .bout h2 { font: bold 1.35rem var(--serif); }
 .bout header strong, .bout-copy strong { font: bold .78rem ui-monospace, monospace; color: var(--accent); text-transform: uppercase; }
-.bout canvas { width: 100%; image-rendering: pixelated; border-radius: 12px; }
+.bout > canvas { width: 100%; image-rendering: pixelated; border-radius: 12px; }
 .bout-history { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; text-align: center; font-size: .72rem; }
 .bout-history span { border-top: 3px solid var(--edge); padding-top: 6px; }
 .bout-history [data-hit="clean"] { border-color: var(--c-health); }
