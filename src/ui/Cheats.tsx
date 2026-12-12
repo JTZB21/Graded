@@ -72,6 +72,14 @@ export function Cheats({ state, change, checkpoint, mark, exit, fight }: {
             {!c.powersGone && <Select label="License" value={c.license} options={['none','Civilian','Utility','Vigilance','Strategic'] as const}
               change={v => apply(s => { s.character.license = v; }, 'License updated')} />}
           </>}
+          <Select label="Opponent rank" value={state.testOpponent?.rank ?? 'Auto'} options={['Auto','Baseline',...RANKS] as const}
+            change={rank => apply(s => {
+              if (rank === 'Auto') delete s.testOpponent;
+              else s.testOpponent = { rank, grade: s.testOpponent?.grade ?? 'II' };
+            }, 'Opponent updated')} />
+          {state.testOpponent && state.testOpponent.rank !== 'Baseline' &&
+            <Select label="Opponent grade" value={state.testOpponent.grade} options={GRADES}
+              change={grade => apply(s => { s.testOpponent!.grade = grade; }, 'Opponent updated')} />}
         </div>
         <button className="age-up" disabled={!match || !!match.disabled} onClick={fight}>Fight now</button>
         <small>{match ? match.disabled ?? 'Uses normal match rules and rewards.' : 'Requires age 16+ and release from jail.'}</small>

@@ -1,5 +1,13 @@
 .sheet-panel.bout { gap: 12px; max-width: 510px; max-height: 96dvh; }
 .bout > * { flex: none; }
+.bout-faces div { display: grid; gap: 3px; text-align: center; }
+.bout-faces b { color: var(--muted); font-size: .72rem; }
+.bout-odds { display: flex; justify-content: space-between; gap: 4px; flex-wrap: wrap; background: var(--tile); padding: 7px 10px; border-radius: 9px; font-size: .8rem; }
+.bout-odds strong { color: var(--accent); }
+@media (max-width: 360px) {
+  .bout .bout-faces { gap: 4px; font-size: .75rem; }
+  .bout .bout-faces canvas { width: 36px; height: 36px; }
+}
 .bout header, .bout footer { display: flex; align-items: center; justify-content: space-between; }
 .bout h2 { font: bold 1.35rem var(--serif); }
 .bout header strong, .bout-copy strong { font: bold .78rem ui-monospace, monospace; color: var(--accent); text-transform: uppercase; }

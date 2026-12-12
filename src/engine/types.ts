@@ -188,6 +188,8 @@ export interface Decision {
 }
 
 export interface GameState {
+  /** Temporary testing copy only. Never restored from a save. */
+  testOpponent?: import('./fight').Fighter;
   version: 1;
   rngState: number;
   date: YearMonth;
