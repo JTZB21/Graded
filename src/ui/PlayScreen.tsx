@@ -1,8 +1,7 @@
 import { SchoolStatus, WorkStatus } from './ActivityStatus';
 import { ThemeSettings } from './ThemeSettings';
-import { netWorth } from '../engine/life';
+import { lifeOf, netWorth } from '../engine/life';
 import { LifePanel } from './LifePanel';
-import { lifeOf } from '../engine/life';
 import { continueAsHeir, heirsOf } from '../engine/legacy';
 import { Icon, type IconName } from './Icon';
 import { useMemo, useState } from 'react';
@@ -97,8 +96,9 @@ export function PlayScreen({ state, onChange, onNew }: { state: GameState; onCha
     const next = choose(state, optionId);
     playFx(momentsFor(state, next));
     onChange(next);
-    setResult(resultOf(next));
+    setResult(next.character.alive ? resultOf(next) : null);
     setNotice(null);
+    if (!next.character.alive) go('home');
   }
 
   function doAction(id: string, skill?: number) {
@@ -110,11 +110,12 @@ export function PlayScreen({ state, onChange, onNew }: { state: GameState; onCha
     const next = act(state, id, skill);
     playFx(momentsFor(state, next));
     onChange(next);
-    setResult(resultOf(next));
+    setResult(next.character.alive ? resultOf(next) : null);
     setNotice(null);
     // Stay where the player is in the Act menu; the result shows in a toast above the bottom nav instead.
     // Only a new choice moves the page, since it replaces the menu.
-    if (tab === 'act' && next.pending) requestAnimationFrame(() => document.getElementById('pending-choice')?.scrollIntoView({ block: 'start' }));
+    if (!next.character.alive) go('home');
+    else if (tab === 'act' && next.pending) requestAnimationFrame(() => document.getElementById('pending-choice')?.scrollIntoView({ block: 'start' }));
   }
 
   function doInteract(personId: string, id: string) {
@@ -157,14 +158,20 @@ export function PlayScreen({ state, onChange, onNew }: { state: GameState; onCha
 
   return (
     <div className="play">
-      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{result ? [...result.lines, ...result.changes].join('. ') : notice ?? ''}</div>
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{!c.alive ? `${c.name} has died.` : result ? [...result.lines, ...result.changes].join('. ') : notice ?? ''}</div>
       {tab !== 'home' && <TopBar state={state} energy={energy} />}
       {tab !== 'home' && decision}
 
       <div className="tab-view" key={tab}>
       {tab === 'home' && (
         <>
-          <div className="home-heading"><p className="eyebrow">Your story, one year at a time</p><h1>Life in Port Harlan</h1></div>
+          <div className="home-heading"><p className="eyebrow">{c.alive ? 'Your story, one year at a time' : 'Port Harlan'}</p><h1>{c.alive ? 'Life in Port Harlan' : 'Life summary'}</h1></div>
+          {!c.alive && <LifeSummary state={state} onContinue={(id) => {
+            onChange(continueAsHeir(state, id));
+            setResult(null);
+            setNotice(null);
+            go('home');
+          }} onNew={onNew} />}
           <ProfileCard state={state} energy={energy} />
           <section className="life-overview" aria-label="Life overview">
             <button onClick={() => go('self')}><span>Net worth</span><strong>{compactMoney(netWorth(state))}</strong><small>Accounts &amp; property ↗</small></button>
@@ -174,13 +181,6 @@ export function PlayScreen({ state, onChange, onNew }: { state: GameState; onCha
           {decision}
           {resultCard}
           {notice && !state.pending && <p className="warn page-note">{notice}</p>}
-          {!c.alive && (
-            <section className="card">
-              <p className="warn">{c.name} has died. Continue the family story as a living child, or start a new life.</p>
-              {heirsOf(state).map(p => <button className="pill" key={p.id} onClick={() => { onChange(continueAsHeir(state, p.id)); setResult(null); setNotice(null); }}>Continue as {p.name}</button>)}
-              <button className="age-up" onClick={onNew}>Start a new life</button>
-            </section>
-          )}
           <LogCard entries={state.log.slice(-15).reverse()} title="Life log" onMore={() => go('log')} />
           {c.alive && !state.pending && (
             <div className="age-dock">
@@ -243,6 +243,28 @@ export function PlayScreen({ state, onChange, onNew }: { state: GameState; onCha
         ))}
       </nav>
     </div>
+  );
+}
+
+function LifeSummary({ state, onContinue, onNew }: { state: GameState; onContinue: (id: string) => void; onNew: () => void }) {
+  const c = state.character;
+  const power = c.powers[0];
+  const death = state.log.filter(e => e.kind === 'death' && e.date.year === state.date.year && e.date.month === state.date.month).at(-1);
+
+  return (
+    <section className="card life-summary" aria-labelledby="life-summary-name">
+      <h2 id="life-summary-name">{c.name}</h2>
+      <p className="muted">Age {ageOf(state)} · {formatDate(state.date)}</p>
+      <p>{death?.text ?? `${c.name} has died.`}</p>
+      {power && (
+        <p><strong>{CATEGORIES[power.category]} · Rank {power.rank}</strong>
+          {c.grade && ` · Grade ${c.grade}`}{c.powersGone && ' · Power went dark'}</p>
+      )}
+      <div className="option-list">
+        {heirsOf(state).map(p => <button className="pill" key={p.id} onClick={() => onContinue(p.id)}>Continue as {p.name}</button>)}
+        <button className="age-up" onClick={onNew}>Start a new life</button>
+      </div>
+    </section>
   );
 }
 
