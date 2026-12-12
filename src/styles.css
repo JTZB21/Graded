@@ -284,8 +284,6 @@ main.with-nav:has(.age-dock) { padding-bottom: calc(170px + env(safe-area-inset-
 .mg-track { position: relative; height: 34px; border-radius: 999px; background: var(--track); margin: 14px 0; overflow: hidden; }
 .mg-zone { position: absolute; top: 0; height: 100%; background: var(--c-health); opacity: 0.7; }
 .mg-marker { position: absolute; top: -2px; width: 6px; height: 38px; margin-left: -3px; background: var(--ink); border-radius: 3px; }
-.mg-strike { height: 170px; margin: 10px 0; border-radius: 22px; border: 0; background: var(--edge); color: var(--ink); font-family: var(--serif); font-size: 2rem; font-weight: 700; touch-action: manipulation; }
-.mg-strike.go { background: var(--c-infamy); color: #fff; }
 
 /* Compact stat grid on Home, so the life log starts higher up the screen. */
 .profile .stat-grid.vitals, .profile .stat-grid.reputation { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -395,7 +393,6 @@ a:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outl
 .profile > .muted { font-size: .75rem; line-height: 1.5; margin-top: 9px; }
 .age-dock .age-up { font-size: 1.05rem; }
 .age-dock .age-up small { display: block; margin-top: 3px; }
-:root[data-theme="dark"] .mg-strike.go { color: #261710; }
 /* The masthead now sits above the tab top bar, so the bar no longer pulls up over the page padding. */
 .topbar { margin-top: 0; }
 

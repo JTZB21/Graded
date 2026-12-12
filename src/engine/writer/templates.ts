@@ -493,12 +493,57 @@ export const TEMPLATES: Record<string, Variant[]> = {
     'You get caught stealing. The judge has seen your type: {months} months in {prison}.',
     'A camera you missed. {months} months in {prison} for theft.',
   ],
+  'act.fight.open': [
+    'The bell is a wrench against a pipe. Your opponent comes out smiling.',
+    'Somebody kicks the folding chairs back. There’s your ring.',
+    'The referee checks your gloves. The promoter checks the door.',
+  ],
+  'act.fight.middle': [
+    'Your opponent changes stance. The front row moves its drinks.',
+    'A voice behind you calls for a refund. The bell cuts it short.',
+    'The referee wipes a wet patch with his shoe. Back to work.',
+  ],
+  'act.fight.last': [
+    'Last bell. Even the bookie stands up.',
+    'The seconds clear the ring. Three minutes left on the room rental.',
+    'Your opponent nods once. The whole room crowds the ropes.',
+  ],
+  'act.fight.clean': [
+    'Your glove lands flush. A row of betting slips goes up in the air.',
+    'You catch the grin clean off their face. It takes a second to come back.',
+    'One sharp crack. For once, the loudest thing in the room is the ceiling fan.',
+    'You land clean. Behind the ropes, somebody quietly folds a very expensive ticket.',
+  ],
+  'act.fight.power': [
+    'Your {power} gift kicks in. The referee takes two very professional steps back.',
+    'You connect. Someone yells “{Category}!” and the front row ducks a beat too late.',
+    'A clean hit. The man selling ringside seats starts adding a Graded surcharge.',
+  ],
+  'act.fight.glance': [
+    'Your glove skims a cheek. The crowd gives you half a cheer.',
+    'You clip the guard. Your opponent gives you a little nod and circles away.',
+    'Your shot brushes an ear. A heckler in the cheap seats claims it would have dropped him.',
+  ],
+  'act.fight.late': [
+    'You swing through empty air. Your opponent is already waving to the crowd.',
+    'You miss. The bookie makes a little tick in the margin.',
+    'Your glove finds nothing. Someone at ringside offers to hold them still.',
+  ],
+  'act.fight.early': [
+    'You bite on the feint. A jab snaps your head back before the crowd can shout.',
+    'You move first. Their glove gets there first. The front row roars.',
+    'You jump the opening and catch a counter. A man at the rail kisses his ticket.',
+  ],
   'act.fight.win': [
+    'The referee lifts your arm. The promoter counts out ${money} twice before he lets go.',
+    'Your corner erupts. The bookie hands over ${money} and asks you to use the back exit.',
     'You fight for money in a back room and win. The purse is ${money}; the bruises are free.',
     v('You fight in The Pit under the Riverside cold-storage yards and win. ${money} in a paper bag.', { districts: ['Riverside Docks'] }),
     v('You win a bout in The Pit. Bettors who took the long odds buy you drinks. ${money}.', { graded: true }),
   ],
   'act.fight.lose': [
+    'The referee raises the other glove. Your corner gets a bucket and a bill for the ice.',
+    'The purse goes across the ring. The promoter offers you a rematch before you get your coat back.',
     'You fight for money and lose. You wake up behind a dumpster with your share of the gate gone.',
     v('Your opponent in The Pit is a higher Rank than the promoter said. You lose badly.', { graded: true }),
   ],
