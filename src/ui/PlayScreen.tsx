@@ -11,6 +11,7 @@ import { act, ACTION_GROUPS, availableActions, ENERGY, energyOf, MINIGAMES, type
 import { interact } from '../engine/people';
 import { anySlots, deleteSlot, exportCode, importCode, loadSlot, saveSlot, slotInfo, SLOTS, type Slot } from '../save';
 import { MiniGame } from './MiniGames';
+import { Fight, MoveBook } from './Fight';
 import { EffectsSettings } from './Effects';
 import { momentsFor, playFx, toneOf } from './fx';
 import { PeopleTab } from './PeopleTab';
@@ -73,7 +74,7 @@ export function PlayScreen({ state, onChange, onNew, testing, toggleTesting }: {
   state: GameState; onChange: (s: GameState) => void; onNew: () => void;
   testing: boolean; toggleTesting: () => void;
 }) {
-  const [tab, setTab] = useState<Tab>(testing ? 'more' : 'home');
+  const [tab, setTab] = useState<Tab>(state.fightTurns ? 'act' : testing ? 'more' : 'home');
   const [checkpoint, setCheckpoint] = useState<GameState | null>(null);
   const [playing, setPlaying] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -108,7 +109,7 @@ export function PlayScreen({ state, onChange, onNew, testing, toggleTesting }: {
   }
 
   function doAction(id: string, skill?: number) {
-    if (skill === undefined && MINIGAMES[id]) {
+    if (skill === undefined && (MINIGAMES[id] || (id === 'fight' && !state.fightTurns))) {
       setPlaying(id);
       return;
     }
@@ -236,15 +237,18 @@ export function PlayScreen({ state, onChange, onNew, testing, toggleTesting }: {
         </>
       )}
       {tab === 'log' && <LogTab log={state.log} />}
-      {tab === 'self' && <><SelfTab state={state} /><LifePanel state={state} onChange={onChange} /></>}
+      {tab === 'self' && <><SelfTab state={state} /><MoveBook state={state} /><LifePanel state={state} onChange={onChange} /></>}
       {tab === 'more' && (testing
         ? <Cheats state={state} checkpoint={checkpoint} mark={() => setCheckpoint(structuredClone(state))}
             change={g => { onChange(g); setResult(null); setNotice(null); }} exit={toggleTesting}
             fight={() => { go('act'); doAction('fight'); }} />
         : <MoreTab state={state} onLoad={(g) => { onChange(g); setResult(null); setNotice(null); go('home'); }} onNew={onNew} onTest={toggleTesting} />)}
       </div>
+      {(playing === 'fight' || state.fightTurns) && (
+        <Fight state={state} onTurn={onChange} onDone={() => doAction('fight')} onCancel={() => setPlaying(null)} />
+      )}
       {playing && MINIGAMES[playing] && (
-        <MiniGame state={state} kind={MINIGAMES[playing]} onDone={(score) => doAction(playing, score)} onCancel={() => setPlaying(null)} />
+        <MiniGame kind={MINIGAMES[playing]} onDone={(score) => doAction(playing, score)} onCancel={() => setPlaying(null)} />
       )}
 
       <nav className="bottom-nav" aria-label="Sections">

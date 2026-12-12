@@ -1,8 +1,7 @@
 import { expect, it } from 'vitest';
 import { act } from './actions';
 import { createGame } from './creation';
-import { billing, fightDamage, fightPower, matchCard, winChance, winsBout } from './fight';
-import { Rng } from './random';
+import { billing, fightDamage, fightPower, matchCard, bout, level, locked, LIMIT, type Move } from './fight';
 import { RANKS, type Rank } from './rules';
 import { migrate } from '../save';
 
@@ -17,9 +16,7 @@ it('honours the rank ceiling and the B-IV versus A-I mastery example', () => {
   expect(power[0]).toBe(0);
   expect(power.slice(1).every((v,i) => v > power[i])).toBe(true);
   const advantage = fightPower({rank:'B',grade:'IV'}) - fightPower({rank:'A',grade:'I'});
-  expect(winChance(advantage,.5)).toBeGreaterThan(70);
-  expect(winChance(0,.5)).toBe(50);
-  expect(winChance(-3,1)).toBeGreaterThan(winChance(-3,0));
+  expect(advantage).toBe(3);
   expect(fightDamage(20,8)).toBeLessThan(fightDamage(20,-8));
 });
 
@@ -39,16 +36,36 @@ it('previews the actual opponent without advancing the dice or saving overrides'
   expect(matchCard(s).player.rank).toBe('Baseline');
 });
 
-it('matches exact odds across all possible rolls', () => {
-  for (const edge of [-12,-6,-1,0,3,7,12]) for (const skill of [0,.5,1]) {
-    let wins = 0;
-    for (let i=1;i<=10;i++) for (let j=2;j<=10;j++) {
-      const rng = new Rng(1);
-      rng.int = lo => lo === 1 ? i : j;
-      if (winsBout(edge,skill,rng)) wins++;
-    }
-    expect(winChance(edge,skill)).toBe(Math.round(100*wins/90));
-  }
+it('spends SP, rejects unavailable moves and makes guard a reliable recovery turn', () => {
+  const s = fighter('B');
+  expect(() => bout(s,['flurry'])).toThrow();
+  const first = bout(s,['heavy']);
+  expect(first.you.sp).toBe(first.you.maxSp-7);
+  const restored = bout(s,['heavy','guard']);
+  expect(restored.you.sp).toBe(restored.you.maxSp);
+  expect(() => bout(s,['surge','surge','surge'])).toThrow();
+  expect(bout(s,Array<Move>(LIMIT).fill('guard')).done).toBe(true);
+});
+
+it('learns moves during a match and settles the saved choices once', () => {
+  const s = fighter('C');
+  s.testOpponent = {rank:'C',grade:'III'};
+  s.fightTurns = ['jab','jab','flurry'];
+  const preview = bout(s);
+  expect(level(preview.xp,'jab')).toBe(2);
+  expect(preview.progress).toContain('Learned Flurry');
+  expect(bout(migrate({...s,testOpponent:undefined}))).toEqual(bout({...s,testOpponent:undefined}));
+  const finish = bout(s,s.fightTurns,true);
+  s.fightTurns = finish.history.map(t => t.move);
+  const after = act(s,'fight');
+  expect(after.fightTurns).toBeUndefined();
+  expect(after.character.moveXP).toEqual(finish.xp);
+  expect(after.character.money > 0).toBe(finish.won);
+  expect(after.energy).toBe(4);
+  expect(s.character.moveXP).toBeUndefined();
+  expect(locked('counter',{guard:2},0)).toBeUndefined();
+  expect(locked('finish',{heavy:5},0)).toBeUndefined();
+  expect(locked('surge',{},0)).toBeTruthy();
 });
 
 it('changes actual outcomes against the same opponent and keeps rare ranks out of local draws', () => {
@@ -67,4 +84,23 @@ it('changes actual outcomes against the same opponent and keeps rare ranks out o
   expect(ranks.size).toBeGreaterThan(2);
   expect(wins[0]).toBeLessThan(wins[1]);
   expect(wins[1]).toBeLessThan(wins[2]);
+});
+
+it('raises damage with practice, caps XP and uses real stamina costs', () => {
+  const s = fighter('B');
+  const first = bout(s,['jab']);
+  s.character.moveXP = {jab:18};
+  const expert = bout(s,['jab']);
+  expect(expert.history[0].dealt).toBeGreaterThan(first.history[0].dealt);
+  expect(expert.xp.jab).toBe(18);
+  expect(level(expert.xp,'jab')).toBe(5);
+  expect(bout(s,['surge']).you.sp).toBe(first.you.maxSp - 11);
+});
+
+it('resumes the exact saved match and rejects unusable turn histories', () => {
+  const s = fighter('D');
+  s.fightTurns = ['heavy','guard','jab'];
+  expect(bout(migrate(s))).toEqual(bout(s));
+  expect(migrate({...s, fightTurns:['finish']}).fightTurns).toBeUndefined();
+  expect(bout(s, s.fightTurns, true).history.slice(0,3)).toEqual(bout(s).history);
 });

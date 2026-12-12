@@ -493,9 +493,15 @@ export const TEMPLATES: Record<string, Variant[]> = {
     'You get caught stealing. The judge has seen your type: {months} months in {prison}.',
     'A camera you missed. {months} months in {prison} for theft.',
   ],
+  'act.fight.training': ['Your corner updates your training record. {learned}.'],
   'act.fight.card': [
     'The chalkboard lists you at {fighter} against {rival}.',
     'The announcer reads the card. You’re {fighter}. Across the ring, {rival}.',
+  ],
+  'act.fight.defense': [
+    'Your gloves come up. Somebody in the crowd starts counting the seconds.',
+    'The crowd wants a spectacle. Your corner wants you standing.',
+    'The promoter taps his watch. He rents this room by the hour.',
   ],
   'act.fight.open': [
     'The bell is a wrench against a pipe. Your opponent comes out smiling.',

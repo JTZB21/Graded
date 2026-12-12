@@ -102,17 +102,14 @@ describe('street kids', () => {
   });
 });
 
-describe('mini game skill', () => {
-  it('a better score wins more fights', () => {
-    const wins = [0, 0];
-    for (let seed = 1; seed <= 80; seed++) {
-      [0, 1].forEach((skill) => {
-        const s = fresh(seed, 22, { health: 100, money: 0 });
-        const after = act(s, 'fight', skill);
-        if (after.character.money > 0) wins[skill]++;
-      });
-    }
-    expect(wins[1]).toBeGreaterThan(wins[0]);
+describe('Fight Club', () => {
+  it('lets baseline fighters train and brings their experience into the next fight', () => {
+    const s = fresh(17,22,{health:100});
+    s.fightTurns = ['guard','guard'];
+    const after = act(s,'fight');
+    expect(after.character.moveXP!.guard).toBeGreaterThanOrEqual(2);
+    expect(after.character.strain).toBe(0);
+    expect(act(after,'fight').character.moveXP!.guard).toBeGreaterThanOrEqual(2);
   });
 });
 

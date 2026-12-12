@@ -3,19 +3,16 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import type { GameState } from '../engine/types';
-import { Fight } from './Fight';
+export type MiniGameKind = 'memory' | 'lockpick';
 
-export type MiniGameKind = 'memory' | 'lockpick' | 'timing';
-
-const TITLES: Record<Exclude<MiniGameKind, 'timing'>, { title: string; how: string }> = {
+const TITLES: Record<MiniGameKind, { title: string; how: string }> = {
   memory: { title: 'Study session', how: 'Watch the squares light up, then tap them in the same order.' },
   lockpick: { title: 'Pick the lock', how: 'Tap "Set pin" while the marker is inside the green zone. Three pins.' },
 };
 
-export function MiniGame({ state, kind, onDone, onCancel }: { state: GameState; kind: MiniGameKind; onDone: (score: number) => void; onCancel: () => void }) {
+export function MiniGame({ kind, onDone, onCancel }: { kind: MiniGameKind; onDone: (score: number) => void; onCancel: () => void }) {
   const [score, setScore] = useState<number | null>(null);
-  if (kind === 'timing') return <Fight state={state} onDone={onDone} onCancel={onCancel} />;
+
   const t = TITLES[kind];
   return (
     <div className="sheet-backdrop" role="dialog" aria-modal="true" aria-label={t.title}>

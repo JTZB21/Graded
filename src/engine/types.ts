@@ -48,6 +48,7 @@ export interface Offense {
 }
 
 export interface Character {
+  moveXP?: import('./fight').Training;
   appearance?: import('./appearance').Appearance;
   life?: Life;
   name: string;
@@ -188,6 +189,7 @@ export interface Decision {
 }
 
 export interface GameState {
+  fightTurns?: import('./fight').Move[];
   /** Temporary testing copy only. Never restored from a save. */
   testOpponent?: import('./fight').Fighter;
   version: 1;
