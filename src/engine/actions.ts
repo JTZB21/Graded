@@ -4,7 +4,7 @@
 
 import { currentCareer, ensureLife, freshCareer, lifeOf } from './life';
 import { LIFE_ACTIONS } from './lifeActions';
-import { billing, fightDamage, matchCard, winsBout } from './fight';
+import { billing, bout, fightDamage } from './fight';
 import { arrest, offer } from './decisions';
 import { crimePay, dollars, eligibleJobs, hire, jobLicense, JOBS, RENT } from './economy';
 import { BONUS, effective, GEAR, GEAR_SLOTS, gearPrice, injure, itemName, tierOf, upgradeBlock } from './gear';
@@ -35,10 +35,9 @@ interface Ctx {
 }
 
 /** Actions that come with a mini game. Its score nudges the odds; the engine still rolls the result. */
-export const MINIGAMES: Record<string, 'memory' | 'lockpick' | 'timing'> = {
+export const MINIGAMES: Record<string, 'memory' | 'lockpick'> = {
   study: 'memory',
   steal: 'lockpick',
-  fight: 'timing',
 };
 
 export interface ActionSpec {
@@ -654,17 +653,22 @@ export const ACTIONS: ActionSpec[] = [
     blocked: (x) => (x.c.health < 35 ? 'Too hurt' : undefined),
     apply: (s, rng, x) => {
       const c = x.c;
+      const result = bout(s, s.fightTurns, true);
+      const { card, history, won, xp, progress } = result;
+      delete s.fightTurns;
+      c.moveXP = xp;
       if (powered(c)) addStrain(c, 20);
-      const card = matchCard(s);
       say(s, rng, 'event', 'act.fight.card', { fighter: billing(card.player), rival: billing(card.opponent) });
-      if (winsBout(card.edge, x.skill, rng)) {
+      if (progress.length) say(s, rng, 'life', 'act.fight.training', { learned: progress.join(' · ') });
+      const lost = history.reduce((sum, t) => sum + t.taken, 0) / result.you.maxHp;
+      if (won) {
         const purse = dollars(rng.int(300, 1500) * (1 + Math.max(0, rankIdx(c))), x.year);
         c.money += purse;
-        hurt(c, fightDamage(rng.int(3, 12), card.powerGap));
+        hurt(c, fightDamage(Math.round(3 + 9 * lost), card.powerGap));
         changeRep(c, 'streetCred', rng.int(2, 4));
         say(s, rng, 'money', 'act.fight.win', { money: purse });
       } else {
-        hurt(c, fightDamage(rng.int(12, 30), card.powerGap));
+        hurt(c, fightDamage(Math.round(12 + 18 * lost), card.powerGap));
         changeRep(c, 'streetCred', 1);
         say(s, rng, 'event', 'act.fight.lose');
       }

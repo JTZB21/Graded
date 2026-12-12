@@ -3,6 +3,7 @@
 
 import { ensureLife } from './engine/life';
 import { ensureLooks } from './engine/appearance';
+import { bout } from './engine/fight';
 import { ensurePeople } from './engine/people';
 import { ensureSchool } from './engine/school';
 import { orgForTie } from './engine/orgs';
@@ -39,6 +40,7 @@ const summary = (g: GameState) => `${g.character.name}, age ${ageOf(g)} · ${for
 export function migrate(g: GameState): GameState {
   const s = structuredClone(g);
   delete s.testOpponent;
+  s.character.moveXP ??= {};
   ensurePeople(s);
   ensureLooks(s.character, s.date.year);
   ensureSchool(s);
@@ -50,6 +52,14 @@ export function migrate(g: GameState): GameState {
   if (s.character.org === undefined) {
     const id = (s.character.ties ?? []).map(orgForTie).find((x) => x);
     s.character.org = id ? { id, rank: 0, standing: 0, since: s.date.year } : null;
+  }
+  if (s.fightTurns) {
+    try {
+      if (!Array.isArray(s.fightTurns) || !s.fightTurns.length) delete s.fightTurns;
+      else bout(s);
+    } catch {
+      delete s.fightTurns;
+    }
   }
   return s;
 }

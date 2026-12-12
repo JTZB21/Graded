@@ -1,115 +1,110 @@
-import { useEffect, useRef, useState } from 'react';
-import { Rng } from '../engine/random';
-import { billing, fightPower, matchCard, winChance } from '../engine/fight';
-import type { GameState } from '../engine/types';
-import { eligible, fill } from '../engine/writer/writer';
-import { Ring, type Exchange } from './Ring';
+import { useEffect, useRef } from 'react';
 import { look } from '../engine/appearance';
+import { billing, blockedMove, bout, fightPower, level, LIMIT, locked, matchCard, moveIds, MOVES, nextLevel, type Move, type Training } from '../engine/fight';
+import type { GameState } from '../engine/types';
 import { Portrait, playerSubject } from './Portrait';
+import { Rng } from '../engine/random';
+import { write } from '../engine/writer/writer';
+import { Ring } from './Ring';
 import './fight.css';
 
-const openings = ['open', 'middle', 'last'];
-const labels = { clean: 'Clean hit', glance: 'Glancing blow', early: 'Countered', late: 'Miss' };
+type Battle = ReturnType<typeof bout>;
+const cost = (id: Move) => (MOVES[id].cost < 0 ? '+' : '−') + Math.abs(MOVES[id].cost) + ' SP';
 
-interface Round {
-  exchange: Exchange;
-  score: number;
-  ms: number | null;
+function Bars({ side }: { side: Battle['you'] }) {
+  return <div className="bout-bars">
+    <span>HP {side.hp}/{side.maxHp}</span>
+    <meter aria-label="Health points" max={side.maxHp} value={side.hp} />
+    <span>SP {side.sp}/{side.maxSp}</span>
+    <meter aria-label="Stamina points" max={side.maxSp} value={side.sp} />
+  </div>;
 }
 
-export function Fight({ state, onDone, onCancel }: {
-  state: GameState;
-  onDone: (score: number) => void;
-  onCancel: () => void;
+function Techniques({ xp, power }: { xp: Training; power: number }) {
+  return <div className="training">
+    <p>Earn 1 XP per use. Stronger attacks deal more damage and Guard blocks more. Progress carries over after wins and losses.</p>
+    {moveIds.map(id => {
+      const req = locked(id,xp,power);
+      const target = nextLevel(xp,id);
+      return <div key={id}>
+        <span><strong>{MOVES[id].name}</strong> · {cost(id)}<small>{MOVES[id].hint}</small></span>
+        <span>{req ? 'Requires ' + req : 'Lv ' + level(xp,id)}
+          {!req && <small>{target ? (xp[id] ?? 0) + '/' + target + ' XP' : 'Mastered'}</small>}
+        </span>
+      </div>;
+    })}
+  </div>;
+}
+
+export function MoveBook({ state }: { state: GameState }) {
+  return <details className="card move-book">
+    <summary>Fight Club · Move book</summary>
+    <Techniques xp={state.character.moveXP ?? {}} power={fightPower(matchCard(state).player)} />
+  </details>;
+}
+
+export function Fight({ state, onTurn, onDone, onCancel }: {
+  state: GameState; onTurn: (s: GameState) => void; onDone: () => void; onCancel: () => void;
 }) {
-  const [rounds, setRounds] = useState<Round[]>([]);
-  const [phase, setPhase] = useState<'ready' | 'wait' | 'go' | 'result'>('ready');
-  const goAt = useRef(0);
-  const pressedAt = useRef<number | null>(null);
-  const last = phase === 'result' ? rounds.at(-1) : undefined;
-  const index = last ? rounds.length - 1 : rounds.length;
-  const finished = rounds.length === openings.length;
-  const active = phase === 'wait' || phase === 'go';
-  const card = matchCard(state);
-  const powered = card.player.rank !== 'Baseline';
-  const score = rounds.reduce((total, round) => total + round.score, 0) / openings.length;
-
-  const projected = score + (openings.length - rounds.length) * .5;
-  const odds = winChance(card.edge, projected);
-
-  // Rotate through each reaction without repeating a line in the same match.
-  const reaction = powered && last?.exchange === 'clean' ? 'power' : last?.exchange;
-  const lines = eligible(state, 'act.fight.' + (reaction ?? openings[index]));
-  const dice = new Rng(state.rngState);
-  const line = fill(state, dice, lines[(dice.int(0, lines.length - 1) + index) % lines.length]);
-
+  const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    if (phase !== 'wait') return;
-    const timer = window.setTimeout(() => {
-      goAt.current = performance.now();
-      setPhase('go');
-    }, 900 + Math.random() * 1800);
-    return () => window.clearTimeout(timer);
-  }, [phase]);
-
-  function strike() {
-    if (!active) return;
-    // Score on first contact, then change controls on release so one tap cannot skip a round.
-    const time = pressedAt.current ?? performance.now();
-    pressedAt.current = null;
-    const ms = phase === 'go' && time >= goAt.current ? time - goAt.current : null;
-    const score = ms === null ? 0 : Math.max(0, Math.min(1, (800 - ms) / 500));
-    const exchange = ms === null ? 'early' : score >= 0.7 ? 'clean' : score > 0 ? 'glance' : 'late';
-    setRounds([...rounds, { ms, score, exchange }]);
-    setPhase('result');
+    const el = dialog.current!;
+    el.showModal();
+    return () => el.close();
+  }, []);
+  const { card, you, rival, history, next, xp, done, won, progress } = bout(state);
+  const last = history.at(-1);
+  const exchange = !last || (!last.taken && !last.dealt) ? undefined
+    : last.taken > last.dealt ? 'early' : last.rival === 'guard' && last.move !== 'flurry' ? 'glance' : 'clean';
+  const scene = !last ? 'open' : last.move === 'guard' || last.move === 'counter' ? 'defense'
+    : last.rival === 'guard' && last.move !== 'flurry' ? 'glance' : last.move === 'surge' ? 'power' : 'clean';
+  const commentary = write(state, new Rng(state.rngState ^ history.length), 'act.fight.' + scene);
+  function choose(move?: Move) {
+    const fightTurns = move ? [...(state.fightTurns ?? []),move] : bout(state, state.fightTurns, true).history.map(t => t.move);
+    onTurn({ ...state, fightTurns });
+    if (!move || bout(state,fightTurns).done) dialog.current?.scrollTo(0,0);
   }
 
-  return (
-    <div className="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Fight for money">
-      <section className="sheet-panel bout">
-        <header><h2>Fight for money</h2><strong>Round {index + 1} / {openings.length}</strong></header>
-        <div className="bout-faces">
-          <Portrait size="small" subject={{...playerSubject(state), mood: last?.exchange === 'early' ? 'hurt' : 'angry'}} />
-          <div><strong>You</strong><span>{billing(card.player)}</span></div>
-          <b>VS</b>
-          <div><strong>Opponent</strong><span>{billing(card.opponent)}</span></div>
-          <Portrait size="small" subject={{a: look('ring:' + state.rngState), power: card.opponentPower, age: 26 + Math.abs(state.rngState % 16), mood: last?.exchange === 'clean' ? 'hurt' : 'angry'}} />
-        </div>
-        <div className="bout-odds">
-          <span>Power {fightPower(card.player)} vs {fightPower(card.opponent)}</span>
-          <strong>{odds}% {finished ? 'win chance' : 'projected'}</strong>
-        </div>
-        <Ring exchange={last?.exchange} powered={powered} opening={phase === 'go'} />
-        <div className="bout-history">
-          {openings.map((key, i) => (
-            <span key={key} data-hit={rounds[i]?.exchange}>{i + 1} · {rounds[i] ? labels[rounds[i].exchange] : '—'}</span>
-          ))}
-        </div>
-        <div className="bout-copy" aria-live="polite">
-          <strong>{last ? labels[last.exchange] : phase === 'go' ? 'Opening!' : state.character.district}
-            {last && (last.ms === null ? ' · Too early' : ' · ' + Math.round(last.ms) + ' ms')}
-          </strong>
-          <p>{line}</p>
-        </div>
-        {active ? (
-          <button key="strike" className="bout-cue" data-go={phase === 'go'} autoFocus onPointerDown={e => {
-            if (e.isPrimary && e.button === 0) pressedAt.current = performance.now();
-          }} onKeyDown={e => {
-            if (!e.repeat && (e.key === ' ' || e.key === 'Enter')) pressedAt.current = performance.now();
-          }} onPointerCancel={() => { pressedAt.current = null; }} onClick={strike}>
-            {phase === 'go' ? 'STRIKE!' : 'Wait…'}
-          </button>
-        ) : (
-          <button key="advance" autoFocus className="age-up" onClick={() => finished ? onDone(score) : setPhase('wait')}>
-            {finished ? 'See decision · ' + Math.round(score * 100) + '% timing' : last ? 'Next round' : 'Start round'}
-          </button>
-        )}
-        <small>{finished ? 'Rank sets power. Grade controls how much you use. Body, Nerve, gear and timing decide the rest.'
-          : phase === 'ready' ? 'Odds assume average timing. A power advantage reduces damage taken.'
-          : 'Tap when STRIKE appears. Move too soon and you get countered.'}</small>
-        {!finished && <footer><button className="link" onClick={onCancel}>Back</button>
-          <button className="link" onClick={() => onDone(0.5)}>Skip · average timing</button></footer>}
-      </section>
+  return <dialog ref={dialog} className="bout" aria-label="Fight for money"
+    onCancel={e => { e.preventDefault(); if (!last) onCancel(); }}>
+    <header><h2>Fight Club</h2><strong>{done ? 'Final bell' : 'Turn ' + (history.length+1) + ' / ' + LIMIT}</strong></header>
+    <div className="bout-faces">
+      <Portrait size="small" subject={{...playerSubject(state), mood: you.hp < you.maxHp*.3 ? 'hurt' : 'angry'}} />
+      <div><strong>You · {billing(card.player)}</strong><Bars side={you} /></div>
+      <div><strong>Rival · {billing(card.opponent)}</strong><Bars side={rival} /></div>
+      <Portrait size="small" subject={{a:look('ring:' + state.rngState), power:card.opponentPower,
+        age:26 + Math.abs(state.rngState % 16), mood:rival.hp < rival.maxHp*.3 ? 'hurt' : 'angry'}} />
     </div>
-  );
+    <Ring key={history.length} exchange={exchange} powered={you.power > 0} opening={false} />
+    <div className="turn-report" aria-live="polite">
+      <strong>{done ? (won ? 'Victory' : 'Defeat') + (!you.hp || !rival.hp ? ' · KO' : ' · Decision') : 'Rival plans ' + MOVES[next].name}</strong>
+      {last ? <p>Your {MOVES[last.move].name} dealt {last.dealt}. {!rival.hp && last.move !== 'counter' ? 'Rival down.' : 'Their ' + MOVES[last.rival].name + ' dealt ' + last.taken + '.'}</p>
+        : <p>Power {you.power} vs {rival.power}. Pick a move whenever you’re ready.</p>}
+    </div>
+    {progress.length > 0 && <p className="learned">{progress.join(' · ')}</p>}
+    {done ? <button className="age-up" onClick={onDone}>Finish bout · 2 energy</button> : <>
+      <div className="move-grid">
+        {moveIds.filter(id => !locked(id,xp,you.power)).map(id => {
+          const reason = blockedMove(id,xp,you,rival);
+          return <button key={id} disabled={!!reason} onClick={() => choose(id)}>
+            <strong>{MOVES[id].name} <small>Lv {level(xp,id)}</small></strong>
+            <span>{cost(id)} · {reason ?? MOVES[id].hint}</span>
+          </button>;
+        })}
+      </div>
+      <footer>{!last ? <button className="link" onClick={onCancel}>Back</button> : <span>Power {you.power} vs {rival.power}</span>}
+        <button className="link" onClick={() => choose()}>Auto-fight</button>
+      </footer>
+    </>}
+    <p className="ringside">{commentary}</p>
+    <details className="move-book">
+      <summary>Moves &amp; rules</summary>
+      <p>HP is health for this bout. SP is stamina. You act first. Guard recovers SP and reduces damage. Counter returns half the hit. At turn {LIMIT}, higher remaining HP percentage wins. Ties go to your rival.</p>
+      <p>Rank and Grade determine power. Body, Nerve and gear affect HP, SP and damage. A knockout ends the match. Injuries and power Strain carry into your life.</p>
+      <Techniques xp={xp} power={you.power} />
+    </details>
+    {!!last && <details className="turn-log"><summary>Fight log · {history.length}</summary>
+      {history.map((t,i) => <p key={i}>{i+1}. {MOVES[t.move].name} dealt {t.dealt} · {MOVES[t.rival].name} dealt {t.taken}</p>)}
+    </details>}
+  </dialog>;
 }
