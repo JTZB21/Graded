@@ -139,7 +139,8 @@ export function drawPortrait(ctx: CanvasRenderingContext2D, { a, age, mood = 'ca
     const tilt=mad?4:sad || scared?-4:a.brows%4-2;
     const browY=y-eyeH-4-(scared?2:0);
     const thick=2+Math.floor(a.brows/4);
-    poly(hd,x-d*7,browY+tilt,x+d*1,browY-1,x+d*7,browY,x+d*7,browY+2,x+d,browY+thick-1,x-d*7,browY+tilt+thick);
+    const tail = browY - tilt;
+    poly(hd,x-d*7,browY+tilt,x+d,browY-1,x+d*7,tail,x+d*7,tail+2,x+d,browY+thick-1,x-d*7,browY+tilt+thick);
     if(tired || mood==='hurt') oval(mood==='hurt'&&d===1 ? '#925069':shade,x,y+3,7,3);
     oval(ink,x,y,eyeW+1,eyeH+1);
     oval(light,x,y+1,eyeW,eyeH);
