@@ -1,4 +1,5 @@
 import { createGame } from './creation';
+import { personLook, playerLook } from './appearance';
 import { ensureLife, lifeOf, netWorth } from './life';
 import { ageOf } from './state';
 import type { GameState } from './types';
@@ -28,6 +29,7 @@ export function continueAsHeir(state: GameState, id: string): GameState {
   const s = createGame({ seed: state.rngState, name: heir.name, age: state.date.year - heir.born,
     startYear: state.date.year, background: state.character.graded ? 'graded family' : state.character.background,
     powered: heir.graded ? 'roll' : 'baseline', });
+  s.character.appearance = personLook(heir);
   s.date = { ...state.date };
   // Birth month is not stored for NPCs: use this month so the displayed age is exact.
   s.character.born = { year: heir.born, month: state.date.month };
@@ -39,6 +41,7 @@ export function continueAsHeir(state: GameState, id: string): GameState {
     usedTurn: undefined, usedCount: undefined, livesWithYou: false,
   }));
   s.character.people.push({ id: `ancestor-${state.character.born.year}-${state.turn ?? 0}`, name: state.character.name,
+    appearance: playerLook(state.character), ageAtDeath: ageOf(state),
     relation: 'guardian', born: state.character.born.year, alive: false, bond: heir.bond, moments: heir.moments });
   s.character.livesWithFamily = ageOf(s) < 18;
   s.log = structuredClone(state.log);

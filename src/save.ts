@@ -2,6 +2,7 @@
 // (localStorage, which the Android app keeps too). Saves can also be copied out as text and pasted back.
 
 import { ensureLife } from './engine/life';
+import { ensureLooks } from './engine/appearance';
 import { ensurePeople } from './engine/people';
 import { ensureSchool } from './engine/school';
 import { orgForTie } from './engine/orgs';
@@ -37,7 +38,9 @@ const summary = (g: GameState) => `${g.character.name}, age ${ageOf(g)} · ${for
 /** Brings a save from an older version of the game up to date. */
 export function migrate(g: GameState): GameState {
   const s = structuredClone(g);
+  delete s.testOpponent;
   ensurePeople(s);
+  ensureLooks(s.character, s.date.year);
   ensureSchool(s);
   ensureLife(s);
   s.turn ??= 0;

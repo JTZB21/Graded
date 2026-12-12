@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Portrait, npcSubject, playerSubject } from './Portrait';
 import { interactionsWith, isFamily, isLover, knownPeople, personAge, RELATION_LABELS } from '../engine/people';
 import type { ActionView } from '../engine/actions';
 import type { GameState, Person } from '../engine/types';
@@ -9,6 +10,25 @@ const ICONS: Record<string, IconName> = {
   chores: 'tools', date: 'glass', 'move-in': 'home', propose: 'star', 'try-child': 'seed', play: 'star', mentor: 'book',
   'break-up': 'door', reconcile: 'chat', confront: 'fight', 'make-peace': 'hand',
 };
+
+
+function FamilyTree({ state, people, select }: { state: GameState; people: Person[]; select: (id: string) => void }) {
+  const rows: Person['relation'][][] = [['mother','father','guardian'],['partner','spouse','sibling'],['child']];
+  return <details className="card family-tree">
+    <summary>Family tree</summary>
+    {rows.map((relations,i) => {
+      const members = people.filter(p => relations.includes(p.relation));
+      if (!members.length && i !== 1) return null;
+      return <div className="generation" key={i}>
+        {i===1 && <span><Portrait subject={playerSubject(state)} size="small" />You</span>}
+        {members.map(p => <button disabled={!p.alive} key={p.id} onClick={() => select(p.id)}>
+          <Portrait subject={npcSubject(state,p)} size="small" />
+          {p.name.split(' ')[0]}<small>{RELATION_LABELS[p.relation]}</small>
+        </button>)}
+      </div>;
+    })}
+  </details>;
+}
 
 const bondWord = (p: Person) => {
   if (p.estranged) return 'Not speaking';
@@ -73,11 +93,12 @@ export function PeopleTab({ state, socialActions, onAct, onInteract, result }: {
           <button key={value} className={`pill small${filter === value ? ' active' : ''}`} aria-pressed={filter === value} onClick={() => setFilter(value)}>{value}</button>
         ))}
       </div>
+      {filter === 'Family' && <FamilyTree state={state} people={people} select={setOpen} />}
       <section className="card people-list">
         {visible.length === 0 && <p className="people-empty muted">{filter === 'School' ? 'Study with a classmate from Act → School to meet someone.' : filter === 'Work' ? 'Ask a coworker for coaching from Act → Work to meet someone.' : 'Nobody in this group yet.'}</p>}
         {visible.map((p) => (
           <button key={p.id} className={`person-row${p.alive ? '' : ' gone'}`} onClick={() => p.alive && setOpen(p.id)} disabled={!p.alive}>
-            <span className="avatar small">{p.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}</span>
+            <Portrait subject={npcSubject(state,p)} size="small" />
             <span className="person-text">
               <strong>{p.name}</strong>
               <small>{RELATION_LABELS[p.relation]} · {p.alive ? `age ${personAge(state, p)}` : 'died'}{p.alive ? tags(p) : ''}{p.metAt ? ` · ${p.metAt.kind === 'school' ? 'Classmate' : 'Coworker'}` : ''}</small>
@@ -98,7 +119,7 @@ function PersonSheet({ state, p, onClose, onInteract, result }: { state: GameSta
     <div className="sheet-backdrop" role="dialog" aria-modal="true" aria-label={p.name} onClick={onClose}>
       <section className="sheet-panel" onClick={(e) => e.stopPropagation()}>
         <div className="profile-head">
-          <div className="avatar">{p.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}</div>
+          <Portrait subject={npcSubject(state,p)} />
           <div className="who">
             <h2>{p.name}</h2>
             <p>{RELATION_LABELS[p.relation]} · age {personAge(state, p)}{tags(p)}</p>

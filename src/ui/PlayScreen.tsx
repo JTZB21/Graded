@@ -2,6 +2,7 @@ import { SchoolStatus, WorkStatus } from './ActivityStatus';
 import { ThemeSettings } from './ThemeSettings';
 import { lifeOf, netWorth } from '../engine/life';
 import { Cheats } from './Cheats';
+import { Portrait, playerSubject, npcSubject } from './Portrait';
 import { LifePanel } from './LifePanel';
 import { continueAsHeir, heirsOf } from '../engine/legacy';
 import { Icon, type IconName } from './Icon';
@@ -66,7 +67,7 @@ const compactMoney = (n: number) => {
   return `${n < 0 ? '-' : ''}$${s}`;
 };
 const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
-const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+
 
 export function PlayScreen({ state, onChange, onNew, testing, toggleTesting }: {
   state: GameState; onChange: (s: GameState) => void; onNew: () => void;
@@ -141,10 +142,12 @@ export function PlayScreen({ state, onChange, onNew, testing, toggleTesting }: {
     });
   }
 
+  const about = c.people?.find(p => p.id === state.pending?.about);
   const decision = c.alive && state.pending && (
     <section className="card decision fx-enter" id="pending-choice" key={state.pending.text}>
       <p className="eyebrow">Your call</p>
       {notice && <p className="muted">{notice}</p>}
+      {about && <Portrait subject={npcSubject(state,about)} label={about.name} />}
       <p className="decision-text">{state.pending.text}</p>
       <div className="option-list">
         {state.pending.options.map((o) => <button key={o.id} className="pill" onClick={() => decide(o.id)}>{o.label}</button>)}
@@ -263,6 +266,7 @@ function LifeSummary({ state, onContinue, onNew, testing }: { testing: boolean; 
 
   return (
     <section className="card life-summary" aria-labelledby="life-summary-name">
+      <Portrait subject={playerSubject(state)} size="large" />
       <h2 id="life-summary-name">{c.name}</h2>
       <p className="muted">Age {ageOf(state)} · {formatDate(state.date)}</p>
       <p>{death?.text ?? `${c.name} has died.`}</p>
@@ -271,7 +275,7 @@ function LifeSummary({ state, onContinue, onNew, testing }: { testing: boolean; 
           {c.grade && ` · Grade ${c.grade}`}{c.powersGone && ' · Power went dark'}</p>
       )}
       <div className="option-list">
-        {heirsOf(state).map(p => <button className="pill" key={p.id} onClick={() => onContinue(p.id)}>Continue as {p.name}</button>)}
+        {heirsOf(state).map(p => <button className="pill heir" key={p.id} onClick={() => onContinue(p.id)}><Portrait subject={npcSubject(state,p)} size="small" />Continue as {p.name}</button>)}
         <button className="age-up" onClick={onNew}>{testing ? 'Exit testing' : 'Start a new life'}</button>
       </div>
     </section>
@@ -290,7 +294,7 @@ function TopBar({ state, energy }: { state: GameState; energy: number }) {
   const c = state.character;
   return (
     <header className="topbar">
-      <div className="avatar small">{initials(c.name)}</div>
+      <Portrait subject={playerSubject(state)} size="small" />
       <div className="topbar-text">
         <strong>{c.name}</strong>
         <span>Age {ageOf(state)} · {formatDate(state.date)}</span>
@@ -315,7 +319,7 @@ function ProfileCard({ state, energy }: { state: GameState; energy: number }) {
   return (
     <section className="card profile">
       <div className="profile-head">
-        <div className={`avatar${c.graded ? ' graded' : ''}`}>{initials(c.name)}</div>
+        <Portrait subject={playerSubject(state)} />
         <div className="who">
           <h2>{c.name}</h2>
           <p>{formatDate(state.date)} · {c.district}</p>

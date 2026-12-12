@@ -493,6 +493,10 @@ export const TEMPLATES: Record<string, Variant[]> = {
     'You get caught stealing. The judge has seen your type: {months} months in {prison}.',
     'A camera you missed. {months} months in {prison} for theft.',
   ],
+  'act.fight.card': [
+    'The chalkboard lists you at {fighter} against {rival}.',
+    'The announcer reads the card. You’re {fighter}. Across the ring, {rival}.',
+  ],
   'act.fight.open': [
     'The bell is a wrench against a pipe. Your opponent comes out smiling.',
     'Somebody kicks the folding chairs back. There’s your ring.',
@@ -545,7 +549,7 @@ export const TEMPLATES: Record<string, Variant[]> = {
     'The referee raises the other glove. Your corner gets a bucket and a bill for the ice.',
     'The purse goes across the ring. The promoter offers you a rematch before you get your coat back.',
     'You fight for money and lose. You wake up behind a dumpster with your share of the gate gone.',
-    v('Your opponent in The Pit is a higher Rank than the promoter said. You lose badly.', { graded: true }),
+    'Your corner calls for a recount. Nobody at ringside takes up the offer.',
   ],
   'act.crew-job.lowkings': [
     'You run a job for the Low Kings: a chop-shop delivery on Mercer Street. ${money} for your cut.',

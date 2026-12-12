@@ -4,6 +4,7 @@
 
 import { currentCareer, ensureLife, freshCareer, lifeOf } from './life';
 import { LIFE_ACTIONS } from './lifeActions';
+import { billing, fightDamage, matchCard, winsBout } from './fight';
 import { arrest, offer } from './decisions';
 import { crimePay, dollars, eligibleJobs, hire, jobLicense, JOBS, RENT } from './economy';
 import { BONUS, effective, GEAR, GEAR_SLOTS, gearPrice, injure, itemName, tierOf, upgradeBlock } from './gear';
@@ -654,17 +655,16 @@ export const ACTIONS: ActionSpec[] = [
     apply: (s, rng, x) => {
       const c = x.c;
       if (powered(c)) addStrain(c, 20);
-      const you = effective(c, 'body') + c.nerve + (powered(c) ? (rankIdx(c) + 1) * 2 + gradeIdx(c) : 0) + rng.int(1, 10) + Math.round((x.skill - 0.5) * 6);
-      // Promoters match you near your weight class, with a thumb on the scale.
-      const them = c.body + c.nerve + (powered(c) ? (rankIdx(c) + 1) * 2 : 0) + rng.int(2, 10);
-      if (you >= them) {
+      const card = matchCard(s);
+      say(s, rng, 'event', 'act.fight.card', { fighter: billing(card.player), rival: billing(card.opponent) });
+      if (winsBout(card.edge, x.skill, rng)) {
         const purse = dollars(rng.int(300, 1500) * (1 + Math.max(0, rankIdx(c))), x.year);
         c.money += purse;
-        hurt(c, rng.int(3, 12));
+        hurt(c, fightDamage(rng.int(3, 12), card.powerGap));
         changeRep(c, 'streetCred', rng.int(2, 4));
         say(s, rng, 'money', 'act.fight.win', { money: purse });
       } else {
-        hurt(c, rng.int(12, 30));
+        hurt(c, fightDamage(rng.int(12, 30), card.powerGap));
         changeRep(c, 'streetCred', 1);
         say(s, rng, 'event', 'act.fight.lose');
       }

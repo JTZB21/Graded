@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { PortraitEditor, npcSubject, playerSubject } from './Portrait';
 import { availableActions, energyOf } from '../engine/actions';
 import { cheatFields, edited, legal, powerMode, presets, testLife, type Edit } from '../engine/cheats';
 import { RENT } from '../engine/economy';
@@ -20,6 +21,9 @@ export function Cheats({ state, change, checkpoint, mark, exit, fight }: {
 }) {
   const [message, setMessage] = useState('');
   const c = state.character;
+  const [target,setTarget] = useState('');
+  const people = (c.people ?? []).filter(p => p.born <= state.date.year);
+  const selected = people.find(p => p.id === target);
   const match = availableActions(state).find(a => a.id === 'fight');
   const draft = structuredClone(state);
   const groups = cheatFields(draft);
@@ -42,6 +46,17 @@ export function Cheats({ state, change, checkpoint, mark, exit, fight }: {
     <div role="status" className="muted">{message}</div>
     {c.alive && !state.pending ? <>
       {buttons(presets)}
+      <details><summary>Portrait studio</summary>
+        <label>Edit portrait<select value={selected?.id ?? ''} onChange={e => setTarget(e.target.value)}>
+          <option value="">You · {c.name}</option>
+          {people.map(p => <option key={p.id} value={p.id}>{p.name} · {p.relation}</option>)}
+        </select></label>
+        <PortraitEditor key={selected?.id ?? c.name} subject={selected ? npcSubject(state,selected) : playerSubject(state)}
+          change={a => apply(s => {
+            const who = selected ? s.character.people!.find(p => p.id === selected.id)! : s.character;
+            who.appearance = a;
+          }, 'Portrait updated')} />
+      </details>
       <details open>
         <summary>Powers &amp; Fight Club</summary>
         <div className="cheat-grid">
@@ -57,6 +72,14 @@ export function Cheats({ state, change, checkpoint, mark, exit, fight }: {
             {!c.powersGone && <Select label="License" value={c.license} options={['none','Civilian','Utility','Vigilance','Strategic'] as const}
               change={v => apply(s => { s.character.license = v; }, 'License updated')} />}
           </>}
+          <Select label="Opponent rank" value={state.testOpponent?.rank ?? 'Auto'} options={['Auto','Baseline',...RANKS] as const}
+            change={rank => apply(s => {
+              if (rank === 'Auto') delete s.testOpponent;
+              else s.testOpponent = { rank, grade: s.testOpponent?.grade ?? 'II' };
+            }, 'Opponent updated')} />
+          {state.testOpponent && state.testOpponent.rank !== 'Baseline' &&
+            <Select label="Opponent grade" value={state.testOpponent.grade} options={GRADES}
+              change={grade => apply(s => { s.testOpponent!.grade = grade; }, 'Opponent updated')} />}
         </div>
         <button className="age-up" disabled={!match || !!match.disabled} onClick={fight}>Fight now</button>
         <small>{match ? match.disabled ?? 'Uses normal match rules and rewards.' : 'Requires age 16+ and release from jail.'}</small>
