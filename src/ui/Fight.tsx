@@ -1,3 +1,4 @@
+import { Icon, type IconName } from './Icon';
 import { useEffect, useRef } from 'react';
 import { look } from '../engine/appearance';
 import { billing, blockedMove, bout, fightPower, level, LIMIT, locked, matchCard, moveIds, MOVES, nextLevel, type Move, type Training } from '../engine/fight';
@@ -7,6 +8,11 @@ import { Rng } from '../engine/random';
 import { write } from '../engine/writer/writer';
 import { Ring } from './Ring';
 import './fight.css';
+
+const moveArt: Record<Move,IconName> = {
+  jab: 'fight', heavy: 'impact', guard: 'shield', surge: 'bolt',
+  flurry: 'flurry', counter: 'counter', finish: 'finisher',
+};
 
 type Battle = ReturnType<typeof bout>;
 const cost = (id: Move) => (MOVES[id].cost < 0 ? '+' : '−') + Math.abs(MOVES[id].cost) + ' SP';
@@ -27,7 +33,7 @@ function Techniques({ xp, power }: { xp: Training; power: number }) {
       const req = locked(id,xp,power);
       const target = nextLevel(xp,id);
       return <div key={id}>
-        <span><strong>{MOVES[id].name}</strong> · {cost(id)}<small>{MOVES[id].hint}</small></span>
+        <span><strong><Icon name={moveArt[id]} />{MOVES[id].name}</strong> · {cost(id)}<small>{MOVES[id].hint}</small></span>
         <span>{req ? 'Requires ' + req : 'Lv ' + level(xp,id)}
           {!req && <small>{target ? (xp[id] ?? 0) + '/' + target + ' XP' : 'Mastered'}</small>}
         </span>
@@ -87,7 +93,7 @@ export function Fight({ state, onTurn, onDone, onCancel }: {
         {moveIds.filter(id => !locked(id,xp,you.power)).map(id => {
           const reason = blockedMove(id,xp,you,rival);
           return <button key={id} disabled={!!reason} onClick={() => choose(id)}>
-            <strong>{MOVES[id].name} <small>Lv {level(xp,id)}</small></strong>
+            <strong><Icon name={moveArt[id]} />{MOVES[id].name} <small>Lv {level(xp,id)}</small></strong>
             <span>{cost(id)} · {reason ?? MOVES[id].hint}</span>
           </button>;
         })}

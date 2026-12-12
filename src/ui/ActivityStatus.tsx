@@ -1,3 +1,4 @@
+import { Icon } from './Icon';
 import type { ActionView } from '../engine/actions';
 import { dollars, JOBS } from '../engine/economy';
 import { currentCareer } from '../engine/life';
@@ -62,7 +63,7 @@ export function WorkStatus({ state, openings, onApply }: {
               const opening = JOBS.find(spec => `apply-${spec.id}` === action.id)!;
               return (
                 <li key={action.id}>
-                  <div><strong>{opening.title}</strong><small>{money(dollars(opening.salary2026, state.date.year))} / year{opening.license ? ` · ${opening.license} license` : ''}</small></div>
+                  <div><strong><Icon name="briefcase" /> {opening.title}</strong><small>{money(dollars(opening.salary2026, state.date.year))} / year{opening.license ? ` · ${opening.license} license` : ''}</small></div>
                   <button className="pill small" disabled={!!action.disabled} aria-label={`Apply for ${opening.title}`} onClick={() => onApply(action.id)}>Apply</button>
                   {action.disabled && !outOfEnergy && <small className="warn job-reason">{action.disabled}</small>}
                 </li>

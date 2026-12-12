@@ -36,14 +36,19 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'more', label: 'Settings', icon: 'more' },
 ];
 
-// Display only: which picture goes on which tile. The engine decides everything else.
+// Display only: which picture goes on each row. The engine decides everything else.
 const ACTION_ICONS: Record<string, IconName> = {
+  'study-group': 'people', 'work-mentor': 'chat', unwind: 'coffee', 'learn-creative': 'paint',
+  'learn-technical': 'chip', 'learn-enterprise': 'shop', freelance: 'tools', 'save-money': 'bank',
+  'withdraw-savings': 'money', 'invest-money': 'trend', 'sell-investments': 'money', 'personal-loan': 'hand',
+  'repay-loan': 'bank', 'career-development': 'target', promotion: 'trend', 'buy-home': 'home',
+  'sell-home': 'home', 'start-business': 'shop', 'grow-business': 'trend', 'close-business': 'door', retire: 'coffee',
   gym: 'body', study: 'book', rest: 'rest', clinic: 'clinic', healer: 'spark', practice: 'target', push: 'bolt', 'show-off': 'camera',
   patrol: 'shield', 'odd-job': 'tools', 'job-hunt': 'briefcase', raise: 'trend', quit: 'door', family: 'home', 'night-out': 'glass',
   volunteer: 'people', 'make-friend': 'people', move: 'box', steal: 'hand', fight: 'fight', 'crew-job': 'mask', hustle: 'dice',
-  club: 'star', 'skip-class': 'door', enroll: 'book', 'drop-out': 'door', 'part-time': 'briefcase', 'buy-car': 'pin', roam: 'pin', date: 'health',
-  'gear-armor': 'shield', 'gear-weapon': 'fight', 'gear-tech': 'tools', 'gear-style': 'star',
-  'org-join-aurelian': 'star', 'org-join-low-kings': 'mask', 'org-join-choir': 'mask', 'org-join-equal-ground': 'scales',
+  club: 'star', 'skip-class': 'door', enroll: 'book', 'drop-out': 'door', 'part-time': 'briefcase', 'buy-car': 'car', roam: 'pin', date: 'health',
+  'gear-armor': 'shield', 'gear-weapon': 'fight', 'gear-tech': 'chip', 'gear-style': 'shirt',
+  'org-join-aurelian': 'star', 'org-join-low-kings': 'crown', 'org-join-choir': 'mask', 'org-join-equal-ground': 'scales',
   'org-work': 'people', 'org-promote': 'trend', 'org-leave': 'door',
 };
 const GROUP_META: Record<ActionGroup, { icon: IconName; dot: string }> = {
@@ -184,10 +189,10 @@ export function PlayScreen({ state, onChange, onNew, testing, toggleTesting }: {
           }} onNew={onNew} />}
           <ProfileCard state={state} energy={energy} />
           <section className="life-overview" aria-label="Life overview">
-            <button onClick={() => go('self')}><span>Net worth</span><strong>{compactMoney(netWorth(state))}</strong><small>Accounts &amp; property ↗</small></button>
-            <button onClick={() => go('people')}><span>Your circle</span><strong>{(c.people ?? []).filter(p => p.alive && p.born <= state.date.year).length} people</strong><small>Family &amp; relationships ↗</small></button>
+            <button onClick={() => go('self')}><span>Net worth</span><strong>{compactMoney(netWorth(state))}</strong><small>Accounts &amp; property <Icon name="arrow" /></small></button>
+            <button onClick={() => go('people')}><span>Your circle</span><strong>{(c.people ?? []).filter(p => p.alive && p.born <= state.date.year).length} people</strong><small>Family &amp; relationships <Icon name="arrow" /></small></button>
           </section>
-          {c.alive && !state.pending && <div className="home-shortcuts"><button className="pill" onClick={() => go('act')}>Explore activities <span aria-hidden="true">→</span></button><button className="link" onClick={() => go('self')}>View your life ledger</button></div>}
+          {c.alive && !state.pending && <div className="home-shortcuts"><button className="pill" onClick={() => go('act')}>Explore activities <Icon name="arrow" /></button><button className="link" onClick={() => go('self')}>View your life ledger</button></div>}
           {decision}
           {resultCard}
           {notice && !state.pending && <p className="warn page-note">{notice}</p>}
@@ -213,7 +218,7 @@ export function PlayScreen({ state, onChange, onNew, testing, toggleTesting }: {
           {state.pending && resultCard}
           {!state.pending && result && (result.lines.length > 0 || result.changes.length > 0) && (
             <section className="card result result-toast fx-enter" id="action-result" key={result.lines.join() + result.changes.join()} role="status" aria-live="polite">
-              <button className="toast-close" aria-label="Dismiss" onClick={() => setResult(null)}>×</button>
+              <button className="toast-close" aria-label="Dismiss" onClick={() => setResult(null)}><Icon name="close" /></button>
               {result.lines.map((l, i) => <p key={i}>{l}</p>)}
               {result.changes.length > 0 && (
                 <div className="change-chips">{result.changes.map((ch, i) => <span key={ch} className={`change ${toneOf(ch)}`} style={{ animationDelay: `${120 + i * 50}ms` }}>{ch}</span>)}</div>
@@ -289,7 +294,7 @@ function LifeSummary({ state, onContinue, onNew, testing }: { testing: boolean; 
 function Energy({ energy }: { energy: number }) {
   return (
     <span className="energy" role="img" aria-label={`${energy} of ${ENERGY} energy remaining. Refills when time moves.`} title="Energy refills when time moves">
-      {Array.from({ length: Math.max(ENERGY, energy) }, (_, i) => <i key={i} className={i < energy ? 'on' : ''} />)}
+      {Array.from({ length: Math.max(ENERGY, energy) }, (_, i) => <i key={i} className={i < energy ? 'on' : ''}><Icon name="bolt" /></i>)}
     </span>
   );
 }
@@ -355,7 +360,7 @@ function ProfileCard({ state, energy }: { state: GameState; energy: number }) {
         <Stat icon="shield" label="Nerve" value={c.nerve} bar={c.nerve * 10} color="var(--c-nerve)" />
       </div>
       <div className="stat-grid attributes wellbeing">
-        <Stat icon="health" label="Happiness" value={lifeOf(state).happiness} bar={lifeOf(state).happiness} color="var(--c-health)" />
+        <Stat icon="smile" label="Happiness" value={lifeOf(state).happiness} bar={lifeOf(state).happiness} color="var(--c-health)" />
         <Stat icon="warning" label="Stress" value={lifeOf(state).stress} bar={lifeOf(state).stress} invert color="var(--c-infamy)" hint="Sustained stress of 85 or more damages health. Take time for yourself in Act." />
       </div>
       <p className="muted">Accounts, skills, property and your will: Character → Everyday life.</p>
@@ -407,7 +412,7 @@ function LogCard({ entries, title, onMore }: { entries: LogEntry[]; title: strin
     <section className="card">
       <div className="card-head">
         <p className="eyebrow">{title}</p>
-        <button className="link" onClick={onMore}>Full log ›</button>
+        <button className="link" onClick={onMore}>Full log <Icon name="arrow" /></button>
       </div>
       <ul className="log">
         {entries.map((e, i) => <LogItem key={i} e={e} />)}
@@ -426,36 +431,52 @@ function LogItem({ e }: { e: LogEntry }) {
 }
 
 function ActTab({ state, actions, energy, onAct }: { state: GameState; actions: ActionView[]; energy: number; onAct: (id: string) => void }) {
+  const [category, setCategory] = useState<ActionGroup | 'All'>('All');
+  const groups = ACTION_GROUPS.filter(g => actions.some(a => a.group === g));
+  const active = category !== 'All' && groups.includes(category) ? category : 'All';
   if (!state.character.alive) return <section className="card"><p className="muted">Nothing left to do in this life.</p></section>;
   if (state.pending) return <section className="card"><p className="muted">Answer the choice above first.</p></section>;
   return (
     <>
-      <div className="page-head">
-        <h2>This year</h2>
-        <p className="muted">Activities cost energy; account transfers are free. Energy refills when you age up. Actions marked with a game let you play for better odds.</p>
+      <div className="act-heading">
+        <h2>Activities</h2>
+        <span><Icon name="bolt" /> {energy} / {ENERGY} energy</span>
       </div>
-      {energy === 0 && actions.length > 0 && <p className="warn page-note">You are out of energy for activities this year. Account transfers remain available. Age up from Home to refill.</p>}
-      <div className="activity-index" aria-label="Activity categories">{ACTION_GROUPS.filter(g => actions.some(a => a.group === g)).map(g => <a href={`#group-${g.replaceAll(' ', '-')}`} key={g}>{g}</a>)}</div>
-      {ACTION_GROUPS.map((g) => {
+      {groups.length > 0 && <div className="activity-index" role="group" aria-label="Activity categories">
+        {(['All', ...groups] as const).map(g => (
+          <button key={g} aria-pressed={active === g} onClick={() => setCategory(g)}>
+            <Icon name={g === 'All' ? 'all' : GROUP_META[g].icon} />{g}
+          </button>
+        ))}
+      </div>}
+      {energy === 0 && actions.length > 0 && <p className="warn page-note">Out of energy. Age up to refill. Actions costing 0 energy are still available.</p>}
+      {(active === 'All' ? groups : [active]).map((g) => {
         const list = actions.filter((a) => a.group === g);
         const openings = g === 'Work' ? list.filter(a => a.id.startsWith('apply-')) : [];
-        const tiles = g === 'Work' ? list.filter(a => !a.id.startsWith('apply-') && (openings.length === 0 || a.id !== 'job-hunt')) : list;
+        const rows = g === 'Work' ? list.filter(a => !a.id.startsWith('apply-') && (openings.length === 0 || a.id !== 'job-hunt')) : list;
         if (!list.length) return null;
         return (
-          <section key={g} id={`group-${g.replaceAll(' ', '-')}`} className="tile-section">
+          <section key={g} id={`group-${g.replaceAll(' ', '-')}`} className="activity-section">
             <h3 className="section-title"><i style={{ background: GROUP_META[g].dot }} />{g}</h3>
             {g === 'School' && <SchoolStatus state={state} />}
             {g === 'Work' && <WorkStatus state={state} openings={openings} onApply={onAct} />}
-            <div className="tile-grid">
-              {tiles.map((a) => (
-                <button key={a.id} className="tile" disabled={!!a.disabled} title={a.disabled} onClick={() => onAct(a.id)}>
-                  <span className="tile-icon" aria-hidden><Icon name={ACTION_ICONS[a.id] ?? GROUP_META[g].icon} /></span>
-                  <span className="tile-label">{a.label}</span>
-                  <small>{a.cost} energy{a.price ? ` · ${compactMoney(a.price)}` : ''}{MINIGAMES[a.id] ? ' · game' : ''}</small>
-                  {a.disabled && <small className="why">{a.disabled}</small>}
-                </button>
+            {rows.length > 0 && <ul className="action-list">
+              {rows.map(a => (
+                <li key={a.id}>
+                  <button className="action-row" disabled={!!a.disabled} onClick={() => onAct(a.id)}>
+                    <Icon name={ACTION_ICONS[a.id] ?? GROUP_META[g].icon} />
+                    <span className="action-name">{a.label}
+                      {MINIGAMES[a.id] && <small><Icon name="game" /> Mini-game</small>}
+                      {a.disabled && <small className="why">{a.disabled}</small>}
+                    </span>
+                    <span className="action-cost">
+                      <span><Icon name="bolt" />{a.cost}<span className="sr-only"> energy</span></span>
+                      {a.price > 0 && <span>{compactMoney(a.price)}</span>}
+                    </span>
+                  </button>
+                </li>
               ))}
-            </div>
+            </ul>}
           </section>
         );
       })}
