@@ -231,7 +231,7 @@ export function PlayScreen({ state, onChange, onNew }: { state: GameState; onCha
       {tab === 'more' && <MoreTab state={state} onLoad={(g) => { onChange(g); setResult(null); setNotice(null); go('home'); }} onNew={onNew} />}
       </div>
       {playing && MINIGAMES[playing] && (
-        <MiniGame kind={MINIGAMES[playing]} onDone={(score) => doAction(playing, score)} onCancel={() => setPlaying(null)} />
+        <MiniGame state={state} kind={MINIGAMES[playing]} onDone={(score) => doAction(playing, score)} onCancel={() => setPlaying(null)} />
       )}
 
       <nav className="bottom-nav" aria-label="Sections">
