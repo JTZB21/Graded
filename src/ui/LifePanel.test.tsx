@@ -19,7 +19,7 @@ it('renders the financial ledger, old-save defaults and escaped names', () => {
 
 it('renders wellbeing on Home and offers legacy only after death', () => {
   const s = createGame({ age: 30, seed: 44, powered: 'baseline' });
-  const render = () => renderToStaticMarkup(<PlayScreen state={s} onChange={() => {}} onNew={() => {}} />);
+  const render = () => renderToStaticMarkup(<PlayScreen testing={false} toggleTesting={() => {}} state={s} onChange={() => {}} onNew={() => {}} />);
   expect(render()).toContain('Happiness'); expect(render()).toContain('Stress');
   s.character.people = [{ id: 'heir', name: 'Test Child', relation: 'child', alive: true, born: 2020, bond: 80, moments: 0 }];
   expect(render()).not.toContain('Continue as Test Child');
@@ -29,7 +29,7 @@ it('renders wellbeing on Home and offers legacy only after death', () => {
 it('recaps a completed powered life and handles saves without a death entry or heir', () => {
   const s = createGame({ age: 30, name: 'Test Graded', seed: 44, powered: { category: 'KIN', rank: 'B' } });
   s.character.alive = false;
-  const render = () => renderToStaticMarkup(<PlayScreen state={s} onChange={() => {}} onNew={() => {}} />);
+  const render = () => renderToStaticMarkup(<PlayScreen testing={false} toggleTesting={() => {}} state={s} onChange={() => {}} onNew={() => {}} />);
   expect(render()).toContain('Test Graded has died.');
   log(s, 'death', 'You die of your injuries at 30.');
   const html = render();
