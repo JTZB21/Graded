@@ -18,7 +18,7 @@ it('renders the financial ledger, old-save defaults and escaped names', () => {
 
 it('renders wellbeing on Home and offers legacy only after death', () => {
   const s = createGame({ age: 30, seed: 44, powered: 'baseline' });
-  const render = () => renderToStaticMarkup(<PlayScreen state={s} onChange={() => {}} onNew={() => {}} />);
+  const render = () => renderToStaticMarkup(<PlayScreen testing={false} toggleTesting={() => {}} state={s} onChange={() => {}} onNew={() => {}} />);
   expect(render()).toContain('Happiness'); expect(render()).toContain('Stress');
   s.character.people = [{ id: 'heir', name: 'Test Child', relation: 'child', alive: true, born: 2020, bond: 80, moments: 0 }];
   expect(render()).not.toContain('Continue as Test Child');
