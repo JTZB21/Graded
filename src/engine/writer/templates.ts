@@ -498,6 +498,11 @@ export const TEMPLATES: Record<string, Variant[]> = {
     'The chalkboard lists you at {fighter} against {rival}.',
     'The announcer reads the card. You’re {fighter}. Across the ring, {rival}.',
   ],
+  'act.fight.ko': ['The count reaches ten. Your corner floods the ring.', 'Your rival stays down. The bell cuts through the noise.'],
+  'act.fight.down': ['The referee counts ten over you.', 'Your corner throws in the towel.'],
+  'act.fight.counter': ['You send half the impact right back.', 'Their own momentum costs them.'],
+  'act.fight.standoff': ['Both corners wait. Nobody lands a hit.', 'The crowd whistles. Neither fighter commits.'],
+  'act.fight.break': ['The flurry gets through their guard.', 'Their guard buckles under the flurry.'],
   'act.fight.defense': [
     'Your gloves come up. Somebody in the crowd starts counting the seconds.',
     'The crowd wants a spectacle. Your corner wants you standing.',
@@ -911,6 +916,10 @@ export const TEMPLATES: Record<string, Variant[]> = {
     'You die of your injuries at {age}.',
     'You die of your injuries at {age}, in a Saint Bryce trauma bay, while a nurse fills out the Graded surcharge forms.',
   ],
+  'death.sudden': [
+    'Later that month, a previously undetected heart condition causes a sudden cardiac arrest. You die at {age}.',
+    'Later that month, a sudden illness turns out to be meningitis. You die at {age}, hours after the first fever.',
+  ],
   'death.natural': [
     'You die at {age}.',
     'You die at {age}, quietly, in your sleep.',
@@ -927,6 +936,10 @@ export const TEMPLATES: Record<string, Variant[]> = {
     v('{Hero} catches a fleeing B-Rank three blocks from you. The street is closed for a week, and the H-Line is out again.', { from: 1983 }),
     v('A hero fight on Pier 9 lights up the night. By morning {news} calls it "a textbook save."', { districts: ['Riverside Docks'] }),
     v('A Spire chase ends with a car through a shop window. The shop is billed; the hero signs autographs.', { districts: ['The Spire'] }),
+  ],
+  'event.hero-fight.fatal': [
+    'A hero fight brings the front of a building down. By the time the rescue crew reaches you, the street is quiet.',
+    'A thrown car hits the bus shelter. The last thing you hear is someone calling for an ambulance.',
   ],
   'event.hero-fight.hurt': [
     'A thrown car clips the bus shelter you are standing in. You walk away limping; the hero walks away waving.',
@@ -1709,8 +1722,33 @@ export const TEMPLATES: Record<string, Variant[]> = {
   'choice.union.snitch': [
     'You give management the names. You get ${money} and nobody sits with you at lunch again.',
   ],
-  'event.stray-pet': [
-    'A rain-soaked stray follows you home and sits on your stoop like it has been there all along.',
+  'event.first-purse.family': [
+    'Your first win paid ${money}. {personFirst} has a stack of overdue bills on the table and a question about the bruises.',
+    'The gas bill is overdue. {personFirst} knows about the ${money} you won in the ring. Neither of you mentions the other fighter.',
+  ],
+  'event.first-purse': [
+    'Your first fight purse came to ${money}. The bank offers a savings account. The promoter offers another fight.',
+  ],
+  'choice.purse.help': [
+    'You put ${money} toward the bills. {personFirst} puts your share of the receipts inside the empty fight envelope.',
+  ],
+  'choice.purse.save': [
+    'You tuck ${money} into savings. The bank clerk takes one look at your knuckles and skips the handshake.',
+  ],
+  'choice.purse.keep': [
+    'You leave the money where it is. The rent and the groceries can fight it out.',
+  ],
+  'life.purse.return': [
+    'When your account dips below zero, {personFirst} brings back the old fight envelope. There’s ${money} inside this time.',
+  ],
+  'life.purse.spent': [
+    'The first purse is already gone. The envelope makes a decent place to keep the bills.',
+  ],
+  'event.stray-pet.dog': [
+    'A rain-soaked dog follows you home and sits on your stoop like it has been there all along.',
+    'A dog with a frayed blue collar spends the night on your front step. Nobody answers the number on the tag.',
+  ],
+  'event.stray-pet.cat': [
     'A one-eared alley cat has been waiting outside your door for three nights running.',
   ],
   'choice.pet.keep': [

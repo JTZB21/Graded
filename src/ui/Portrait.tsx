@@ -1,3 +1,4 @@
+import { Icon } from './Icon';
 import { useEffect, useRef, useState } from 'react';
 import { featureKeys, features, look, personLook, playerLook, type Appearance } from '../engine/appearance';
 import { newSeed } from '../engine/random';
@@ -69,9 +70,9 @@ export function PortraitEditor({ subject, change }: { subject: Subject; change: 
         aria-pressed={feature === k} onClick={() => setFeature(k)}>{names[k]}</button>)}
     </div>
     <div className="face-step">
-      <button type="button" className="pill" aria-label="Previous style" onClick={() => update(value-1)}>‹</button>
+      <button type="button" className="pill" aria-label="Previous style" onClick={() => update(value-1)}><Icon name="arrow" /></button>
       <strong>{description}<small>{value+1} / {count}</small></strong>
-      <button type="button" className="pill" aria-label="Next style" onClick={() => update(value+1)}>›</button>
+      <button type="button" className="pill" aria-label="Next style" onClick={() => update(value+1)}><Icon name="arrow" /></button>
     </div>
     {colors && <div className="face-colors">{colors.map((color,i) => <button type="button" key={color}
       style={{background:color}} aria-label={names[feature]+' '+(i+1)} aria-pressed={i===value} onClick={() => update(i)} />)}</div>}

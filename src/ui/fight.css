@@ -40,3 +40,4 @@ dialog.bout {
   .move-grid span { font-size:.7rem; }
   .bout > canvas { max-height:19dvh; }
 }
+.move-grid .icon, .training .icon { width: 18px; height: 18px; margin-right: 4px; }

@@ -1,12 +1,17 @@
+import { Icon, type IconName } from './Icon';
 import { useEffect, useRef } from 'react';
 import { look } from '../engine/appearance';
 import { billing, blockedMove, bout, fightPower, level, LIMIT, locked, matchCard, moveIds, MOVES, nextLevel, type Move, type Training } from '../engine/fight';
 import type { GameState } from '../engine/types';
 import { Portrait, playerSubject } from './Portrait';
-import { Rng } from '../engine/random';
-import { write } from '../engine/writer/writer';
+import { ringside } from '../engine/writer/ringside';
 import { Ring } from './Ring';
 import './fight.css';
+
+const moveArt: Record<Move,IconName> = {
+  jab: 'fight', heavy: 'impact', guard: 'shield', surge: 'bolt',
+  flurry: 'flurry', counter: 'counter', finish: 'finisher',
+};
 
 type Battle = ReturnType<typeof bout>;
 const cost = (id: Move) => (MOVES[id].cost < 0 ? '+' : '−') + Math.abs(MOVES[id].cost) + ' SP';
@@ -27,7 +32,7 @@ function Techniques({ xp, power }: { xp: Training; power: number }) {
       const req = locked(id,xp,power);
       const target = nextLevel(xp,id);
       return <div key={id}>
-        <span><strong>{MOVES[id].name}</strong> · {cost(id)}<small>{MOVES[id].hint}</small></span>
+        <span><strong><Icon name={moveArt[id]} />{MOVES[id].name}</strong> · {cost(id)}<small>{MOVES[id].hint}</small></span>
         <span>{req ? 'Requires ' + req : 'Lv ' + level(xp,id)}
           {!req && <small>{target ? (xp[id] ?? 0) + '/' + target + ' XP' : 'Mastered'}</small>}
         </span>
@@ -56,9 +61,7 @@ export function Fight({ state, onTurn, onDone, onCancel }: {
   const last = history.at(-1);
   const exchange = !last || (!last.taken && !last.dealt) ? undefined
     : last.taken > last.dealt ? 'early' : last.rival === 'guard' && last.move !== 'flurry' ? 'glance' : 'clean';
-  const scene = !last ? 'open' : last.move === 'guard' || last.move === 'counter' ? 'defense'
-    : last.rival === 'guard' && last.move !== 'flurry' ? 'glance' : last.move === 'surge' ? 'power' : 'clean';
-  const commentary = write(state, new Rng(state.rngState ^ history.length), 'act.fight.' + scene);
+  const commentary = ringside(state,history,!you.hp,!rival.hp);
   function choose(move?: Move) {
     const fightTurns = move ? [...(state.fightTurns ?? []),move] : bout(state, state.fightTurns, true).history.map(t => t.move);
     onTurn({ ...state, fightTurns });
@@ -80,6 +83,7 @@ export function Fight({ state, onTurn, onDone, onCancel }: {
       <strong>{done ? (won ? 'Victory' : 'Defeat') + (!you.hp || !rival.hp ? ' · KO' : ' · Decision') : 'Rival plans ' + MOVES[next].name}</strong>
       {last ? <p>Your {MOVES[last.move].name} dealt {last.dealt}. {!rival.hp && last.move !== 'counter' ? 'Rival down.' : 'Their ' + MOVES[last.rival].name + ' dealt ' + last.taken + '.'}</p>
         : <p>Power {you.power} vs {rival.power}. Pick a move whenever you’re ready.</p>}
+      <p className="ringside">{commentary}</p>
     </div>
     {progress.length > 0 && <p className="learned">{progress.join(' · ')}</p>}
     {done ? <button className="age-up" onClick={onDone}>Finish bout · 2 energy</button> : <>
@@ -87,7 +91,7 @@ export function Fight({ state, onTurn, onDone, onCancel }: {
         {moveIds.filter(id => !locked(id,xp,you.power)).map(id => {
           const reason = blockedMove(id,xp,you,rival);
           return <button key={id} disabled={!!reason} onClick={() => choose(id)}>
-            <strong>{MOVES[id].name} <small>Lv {level(xp,id)}</small></strong>
+            <strong><Icon name={moveArt[id]} />{MOVES[id].name} <small>Lv {level(xp,id)}</small></strong>
             <span>{cost(id)} · {reason ?? MOVES[id].hint}</span>
           </button>;
         })}
@@ -96,7 +100,6 @@ export function Fight({ state, onTurn, onDone, onCancel }: {
         <button className="link" onClick={() => choose()}>Auto-fight</button>
       </footer>
     </>}
-    <p className="ringside">{commentary}</p>
     <details className="move-book">
       <summary>Moves &amp; rules</summary>
       <p>HP is health for this bout. SP is stamina. You act first. Guard recovers SP and reduces damage. Counter returns half the hit. At turn {LIMIT}, higher remaining HP percentage wins. Ties go to your rival.</p>

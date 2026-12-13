@@ -1,3 +1,4 @@
+import { Icon } from './Icon';
 // Display only: particles, banners and floating numbers on top of the game. The engine never sees any of it.
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { EFFECTS_KEY, effectsLevel, onFx, playFx, readEffects, saveEffects, type EffectsLevel, type Moment, type Tone } from './fx';
@@ -193,7 +194,7 @@ export function FxLayer() {
       {floats.map(f => <span key={f.id} className={`fx-float ${f.tone}`} style={{ left: f.x, top: f.y, animationDelay: `${f.delay}ms` }}>{f.text}</span>)}
       {banners.map(b => (
         <div key={b.id} className={`fx-banner fx-banner-${b.kind}`}>
-          <strong>{b.kind === 'awaken' ? [...b.title].map((ch, i) => <span key={i} style={{ animationDelay: `${i * 70}ms` }}>{ch}</span>) : b.title}</strong>
+          <strong>{b.kind === 'awaken' ? [...b.title].map((ch, i) => <span key={i} style={{ animationDelay: `${i * 70}ms` }}>{ch}</span>) : b.kind === 'death' ? <Icon name="memorial" /> : b.title}</strong>
           {b.sub && <small>{b.sub}</small>}
         </div>
       ))}

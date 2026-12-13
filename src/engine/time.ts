@@ -6,7 +6,7 @@ import { ENERGY } from './actions';
 import lore from '../data/lore.json';
 import { crimePay, dollars, eligibleJobs, hire, jobLicense, livingCost, prisonName, RENT, sentence } from './economy';
 import { offer } from './decisions';
-import { birthdayMilestone, EVENT_CHANCE, EVENTS, MUNDANE_CHANCE, MUNDANE_EVENTS, petYear, TEXTURE_CHANCE, TEXTURE_EVENTS } from './events';
+import { birthdayMilestone, EVENT_CHANCE, EVENTS, MUNDANE_CHANCE, MUNDANE_EVENTS, petYear, purseEvent, TEXTURE_CHANCE, TEXTURE_EVENTS } from './events';
 import { around, bondAll, isFamily, isLover, peopleBirthday } from './people';
 import { admits, collegeMonth, collegeYear, COLLEGES, enroll, expel, graduationPerks, marked, schoolName, schoolYear } from './school';
 import { birthdayChecks, kindle, practice } from './powers';
@@ -171,6 +171,7 @@ export function advance(state: GameState, months: number, focus: Focus): SkipRes
     lifeMonth(s, rng, focus, !!imprisoned);
 
     const ctx = { age, focus, year: s.date.year, month: s.date.month };
+    if (!imprisoned && !stoppedBy && purseEvent(s,rng)) stoppedBy = 'event';
     if (!imprisoned && !stoppedBy && rng.chance(EVENT_CHANCE)) {
       const ev = rng.weighted(EVENTS.map((e) => ({ item: e, weight: e.weight(c, ctx) })));
       if (ev?.run(s, rng, ctx)?.pause) stoppedBy = 'event';
@@ -191,7 +192,7 @@ export function advance(state: GameState, months: number, focus: Focus): SkipRes
 
     if (c.health <= 0 || rng.chance((mortality(age) * (c.health < LOW_HEALTH ? 2 : 1)) / 12)) {
       c.alive = false;
-      say(s, rng, 'death', c.health <= 0 ? 'death.injuries' : 'death.natural');
+      say(s, rng, 'death', c.health <= 0 ? 'death.injuries' : age < 60 ? 'death.sudden' : 'death.natural');
       s.pending = null;
       stoppedBy = 'death';
     }

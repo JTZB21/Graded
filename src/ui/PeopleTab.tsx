@@ -6,8 +6,8 @@ import type { GameState, Person } from '../engine/types';
 import { Icon, type IconName } from './Icon';
 
 const ICONS: Record<string, IconName> = {
-  talk: 'chat', call: 'chat', gift: 'seed', dinner: 'glass', visit: 'home', 'give-money': 'money', 'ask-money': 'hand',
-  chores: 'tools', date: 'glass', 'move-in': 'home', propose: 'star', 'try-child': 'seed', play: 'star', mentor: 'book',
+  talk: 'chat', call: 'phone', gift: 'gift', dinner: 'glass', visit: 'home', 'give-money': 'money', 'ask-money': 'hand',
+  chores: 'tools', date: 'glass', 'move-in': 'home', propose: 'star', 'try-child': 'seed', play: 'game', mentor: 'book',
   'break-up': 'door', reconcile: 'chat', confront: 'fight', 'make-peace': 'hand',
 };
 

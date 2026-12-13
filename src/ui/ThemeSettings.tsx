@@ -1,3 +1,4 @@
+import { Icon } from './Icon';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { applyTheme, readTheme, resolvedTheme, saveTheme, THEME_KEY, themePreference, type ThemePreference } from '../theme';
 
@@ -29,7 +30,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 export function ThemeToggle() {
   const { dark, change } = useContext(ThemeContext);
   return <button className="theme-toggle" aria-label="Dark mode" aria-pressed={dark} onClick={() => change(dark ? 'light' : 'dark')}>
-    <span aria-hidden="true">{dark ? '☾' : '☀'}</span><span>{dark ? 'Dark' : 'Light'}</span>
+    <Icon name={dark ? 'moon' : 'sun'} /><span>{dark ? 'Dark' : 'Light'}</span>
   </button>;
 }
 export function ThemeSettings() {
