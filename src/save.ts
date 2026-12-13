@@ -40,6 +40,10 @@ const summary = (g: GameState) => `${g.character.name}, age ${ageOf(g)} · ${for
 export function migrate(g: GameState): GameState {
   const s = structuredClone(g);
   delete s.testOpponent;
+  // Before species was saved, only the one-eared cat prompt named an animal.
+  if (s.pending?.id === 'stray-pet' && !s.pending.petKind && /\bcat\b/i.test(s.pending.text)) {
+    s.pending.petKind = 'cat';
+  }
   s.character.moveXP ??= {};
   ensurePeople(s);
   ensureLooks(s.character, s.date.year);

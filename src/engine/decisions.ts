@@ -1,6 +1,7 @@
 // Choices. A pausing event offers a decision; time stops until the player picks an option.
 // Every effect of every option is applied here, by the engine. The writer only describes them.
 
+import { ensureLife } from './life';
 import { crimePay, dollars, eligibleJobs, hire, jobLicense, prisonName, RENT, sentence } from './economy';
 import { addPerson, around, bondAll, isFamily, isParent, peopleOf, vars as personVars } from './people';
 import { kindle } from './powers';
@@ -19,7 +20,7 @@ interface OptionSpec {
   label: string | ((s: GameState) => string);
   /** Whether the option is offered right now. `who` is the person the decision is about, if any. */
   when?: (s: GameState, who?: Person) => boolean;
-  apply: (s: GameState, rng: Rng, who?: Person) => void;
+  apply: (s: GameState, rng: Rng, who?: Person, pending?: GameState['pending']) => void;
 }
 
 interface DecisionSpec {
@@ -43,6 +44,10 @@ const rankOf = (c: Character) => (c.graded && !c.powersGone ? c.powers[0].rank :
 
 const bond = (p: Person | undefined, by: number) => { if (p) p.bond = clamp(p.bond + by, 0, 100); };
 const money = (s: GameState, amount2026: number) => dollars(amount2026, s.date.year);
+const purseShare = (s: GameState) => {
+  const story = s.character.purseStory;
+  return story && 'amount' in story ? Math.max(0, Math.min(money(s,450), story.amount, s.character.money)) : 0;
+};
 const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
 /** A chance at +1, like the actions use. */
 const maybe = (c: Character, rng: Rng, stat: 'body' | 'mind' | 'charm' | 'nerve', chance: number) => {
@@ -1089,14 +1094,49 @@ export const DECISIONS: Record<string, DecisionSpec> = {
     ],
   },
 
+  'first-purse': {
+    kind: 'money',
+    options: [
+      {
+        id: 'help', label: s => `Put ${usd(purseShare(s))} toward the family bills`,
+        when: (s, who) => !!who && purseShare(s) > 0,
+        apply: (s, rng, who) => {
+          const paid = purseShare(s);
+          s.character.money -= paid;
+          bond(who, 12);
+          s.character.purseStory = { helped: who!.id, paid };
+          say(s, rng, 'money', 'choice.purse.help', personVars(who!, { money: paid }));
+        },
+      },
+      {
+        id: 'save', label: s => `Move ${usd(purseShare(s))} to savings`,
+        when: s => purseShare(s) > 0,
+        apply: (s, rng) => {
+          const paid = purseShare(s);
+          s.character.money -= paid;
+          ensureLife(s).savings += paid;
+          delete s.character.purseStory;
+          say(s, rng, 'money', 'choice.purse.save', { money: paid });
+        },
+      },
+      {
+        id: 'keep', label: 'Leave your accounts alone',
+        apply: (s,rng) => {
+          delete s.character.purseStory;
+          say(s,rng,'life','choice.purse.keep');
+        },
+      },
+    ],
+  },
+
   'stray-pet': {
     kind: 'life',
     options: [
       {
         id: 'keep',
         label: 'Take it in',
-        apply: (s, rng) => {
-          const kind = rng.pick(['dog', 'cat']);
+        apply: (s, rng, _who, pending) => {
+          const kind = pending?.petKind ?? rng.pick(['dog', 'cat']);
           const name = rng.pick(kind === 'dog' ? ['Biscuit', 'Tank', 'Rooster', 'Pepper', 'Mooch', 'Duke'] : ['Smudge', 'Olive', 'Pickles', 'Socks', 'Mister', 'Ash']);
           s.character.pet = { kind, name, since: s.date.year };
           say(s, rng, 'life', 'choice.pet.keep', { pet: kind, petName: name });
@@ -1180,6 +1220,8 @@ export const DECISIONS: Record<string, DecisionSpec> = {
 export function offer(s: GameState, rng: Rng, id: string, situation = `event.${id}`, vars: Vars = {}, who?: Person) {
   const spec = DECISIONS[id];
   if (!spec) throw new Error(`Unknown decision "${id}"`);
+  const petKind = id === 'stray-pet' ? rng.pick(['cat','dog'] as const) : undefined;
+  if (petKind) situation = 'event.stray-pet.' + petKind;
   const text = write(s, rng, situation, who ? { ...personVars(who), ...vars } : vars);
   s.log.push({ date: { ...s.date }, kind: spec.kind, text });
   s.pending = {
@@ -1187,6 +1229,7 @@ export function offer(s: GameState, rng: Rng, id: string, situation = `event.${i
     text,
     options: spec.options.filter((o) => !o.when || o.when(s, who)).map((o) => ({ id: o.id, label: typeof o.label === 'string' ? o.label : o.label(s) })),
     ...(who ? { about: who.id } : {}),
+    ...(petKind ? { petKind } : {}),
   };
 }
 
@@ -1200,7 +1243,7 @@ export function choose(state: GameState, optionId: string): GameState {
   const rng = new Rng(s.rngState);
   const who = pending.about ? peopleOf(s).find((p) => p.id === pending.about) : undefined;
   s.pending = null;
-  option.apply(s, rng, who);
+  option.apply(s, rng, who, pending);
   if (s.character.health <= 0) {
     s.character.alive = false;
     say(s, rng, 'death', 'death.injuries');

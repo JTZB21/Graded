@@ -48,6 +48,8 @@ export interface Offense {
 }
 
 export interface Character {
+  /** First purse awaiting a household decision, then an optional favour owed. */
+  purseStory?: { amount: number } | { helped: string; paid: number };
   moveXP?: import('./fight').Training;
   appearance?: import('./appearance').Appearance;
   life?: Life;
@@ -181,6 +183,7 @@ export interface DecisionOption {
 
 /** A choice the game is waiting on. Time does not move until the player picks an option. */
 export interface Decision {
+  petKind?: 'cat' | 'dog';
   id: string;
   text: string;
   options: DecisionOption[];

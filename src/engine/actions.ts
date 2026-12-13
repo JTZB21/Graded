@@ -664,6 +664,10 @@ export const ACTIONS: ActionSpec[] = [
       if (won) {
         const purse = dollars(rng.int(300, 1500) * (1 + Math.max(0, rankIdx(c))), x.year);
         c.money += purse;
+        if (!marked(c, 'first-purse')) {
+          mark(c, 'first-purse');
+          c.purseStory = { amount: purse };
+        }
         hurt(c, fightDamage(Math.round(3 + 9 * lost), card.powerGap));
         changeRep(c, 'streetCred', rng.int(2, 4));
         say(s, rng, 'money', 'act.fight.win', { money: purse });

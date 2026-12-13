@@ -49,7 +49,7 @@ export const EVENTS: LifeEvent[] = [
     run: (s, rng) => {
       if (rng.chance(0.3)) {
         hurt(s, rng.int(10, 30));
-        say(s, rng, 'event', 'event.hero-fight.hurt');
+        say(s, rng, 'event', s.character.health > 0 ? 'event.hero-fight.hurt' : 'event.hero-fight.fatal');
       } else say(s, rng, 'event', 'event.hero-fight');
     },
   },
@@ -500,6 +500,33 @@ const offerOnce = (s: GameState, rng: Rng, id: string, who?: Person) => {
   return { pause: true };
 };
 const familyOf = (s: GameState) => around(s, (p) => isFamily(p) && !p.estranged && p.relation !== 'child');
+
+/** One household choice per life. The original win already credited the purse. */
+export function purseEvent(s: GameState, rng: Rng): boolean {
+  const c = s.character;
+  const story = c.purseStory;
+  if (!story) return false;
+  if ('helped' in story) {
+    const who = around(s, p => p.id === story.helped && !p.estranged)[0];
+    if (!who) delete c.purseStory;
+    else if (c.money < 0) {
+      const amount = Math.min(story.paid, dollars(150,s.date.year), -c.money);
+      c.money += amount;
+      delete c.purseStory;
+      say(s,rng,'money','life.purse.return',personVars(who,{money:amount}));
+    }
+    return false;
+  }
+  if (c.money <= 0) {
+    delete c.purseStory;
+    say(s,rng,'money','life.purse.spent');
+    return false;
+  }
+  const who = around(s, p => !p.estranged && (isParent(p) || p.relation === 'spouse' ||
+    (p.relation === 'sibling' && s.date.year - p.born >= 18)))[0];
+  offer(s,rng,'first-purse',who ? 'event.first-purse.family' : 'event.first-purse',{money:story.amount},who);
+  return true;
+}
 
 export const MUNDANE_EVENTS: LifeEvent[] = [
   {
